@@ -1,5 +1,5 @@
 <?php
-    require_once __DIR__ . '/../layouts/logger.php';
+    require_once __DIR__ . '/../includes/logger.php';
 
     $host = "127.0.0.1";
     $port = 3307;

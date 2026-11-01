@@ -1,0 +1,130 @@
+body {
+    background-color: #f4f6fb;
+    font-family: Arial, Helvetica, sans-serif;
+    color: #152f50;
+}
+
+.login-card {
+    width: 100%;
+    max-width: 386px;
+    border: 1px solid #dce3ee;
+    border-radius: 16px;
+}
+
+.company-name {
+    font-size: 36px;
+    font-weight: 700;
+    color: #183453;
+    white-space: nowrap;
+}
+
+.platform-name {
+    font-size: 16px;
+    letter-spacing: 1px;
+    color: #b2c5e4;
+    white-space: nowrap;
+}
+
+.login-description {
+    font-size: 18px;
+    color: #607b9e;
+}
+
+.form-label {
+    font-size: 16px;
+    font-weight: 600;
+    color: #102c4c;
+}
+
+.form-control {
+    height: 55px;
+    border-color: #d8e1ed;
+    border-radius: 9px;
+    font-size: 16px;
+    box-shadow: none;
+}
+
+.form-control:focus {
+    border-color: #0875ed;
+    box-shadow: 0 0 0 3px rgba(0, 105, 230, 0.1);
+}
+
+.form-control::placeholder {
+    color: #75869c;
+}
+
+.password-toggle {
+    border-color: #d8e1ed;
+    color: #9baabd;
+    border-radius: 0 9px 9px 0;
+}
+
+.password-toggle:hover {
+    background-color: #fff;
+    color: #0869e8;
+    border-color: #d8e1ed;
+}
+
+.btn-signin {
+    height: 55px;
+    background-color: #0869e8;
+    border: 1px solid #153d69;
+    border-radius: 9px;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.btn-signin:hover {
+    background-color: #0758c5;
+}
+
+.btn-signin:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+.login-footer {
+    color: #647e9e;
+    font-size: 16px;
+}
+
+.login-footer a {
+    color: #42658e;
+    text-decoration: underline;
+}
+
+.login-footer a:hover {
+    color: #0869e8;
+}
+
+.error-message {
+    font-size: 14px;
+}
+
+@media (max-width: 576px) {
+    .company-name {
+        font-size: 30px;
+    }
+
+    .platform-name {
+        font-size: 15px;
+    }
+
+    .login-description {
+        font-size: 16px;
+    }
+
+    .login-footer {
+        font-size: 14px;
+    }
+}
+
+@media (max-width: 360px) {
+    .company-name {
+        font-size: 26px;
+    }
+
+    .platform-name {
+        font-size: 13px;
+    }
+}
