@@ -47,6 +47,7 @@ try {
             id,
             email,
             password,
+            first_name,
             employee_type
         FROM employees
         WHERE email = :email
@@ -76,7 +77,8 @@ try {
     $_SESSION["employee"] = [
         "id" => $employee["id"],
         "email" => $employee["email"],
-        "employee_type" => $employee["employee_type"]
+        "employee_type" => $employee["employee_type"],
+        "name" => $employee["first_name"]
     ];
 
   
