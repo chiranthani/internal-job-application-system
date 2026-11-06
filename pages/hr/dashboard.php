@@ -1,7 +1,8 @@
 
-<?php include '../../includes/layout_start.php'; ?>
-
-<?php include '../../includes/header.php'; ?>
+<?php 
+include '../../includes/layout_start.php';
+require '../../permission-check.php';
+include '../../includes/header.php'; ?>
 
 <main class="container-fluid px-3 px-md-4 py-4 hr-dashboard">
 
