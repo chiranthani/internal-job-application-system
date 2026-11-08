@@ -19,6 +19,19 @@ class AppConstants {
     // job post status
     const JOB_STATUS_DRAFT = 'DRAFT';
     const JOB_STATUS_PUBLISHED = 'PUBLISHED';
+
+    // application statues
+    const APPLICATION_STATUS = [
+        'APPLIED' => 'Applied',
+        'IN_REVIEW' => 'In Review',
+        'INTERVIEW'=> 'Interview',
+        'REJECTED'=> 'Rejected',
+        'OFFERED'=> 'Offer Made',
+        'OFFER_RJECTED'=> 'Offer Rejected',
+        'OFFER_ACCEPTED'=> 'Offer Accepted',
+        'WITHDRAWN' => 'Withdrawn',
+        'HIRED'=> 'Hired'
+    ];
   
 
 }
