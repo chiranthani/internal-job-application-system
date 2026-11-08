@@ -1,0 +1,246 @@
+
+<?php
+
+header("Content-Type: application/json; charset=UTF-8");
+
+require_once __DIR__ . "/../config/db.php";
+require_once __DIR__ . "/response.php";
+require_once __DIR__ . "/../config/constants.php";
+require_once __DIR__ . '/../includes/logger.php';
+
+if ($_SERVER["REQUEST_METHOD"] !== "POST") {
+    apiError("Method not allowed.", 405);
+}
+
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+
+if (!isset($_SESSION["employee"]) || ($_SESSION["employee"]["employee_type"] ?? "") !== AppConstants::ROLE_HR_ADMIN) {
+    apiError("You do not have permission to perform this action.", 403);
+}
+
+try {
+
+    if (!isset($pdo) || !$pdo instanceof PDO) {
+        throw new RuntimeException("Database connection is not available.");
+    }
+
+    $request = json_decode(file_get_contents("php://input"), true);
+
+    if (!is_array($request)) {
+        apiError("Invalid request data.", 400);
+    }
+
+    $id = $request["id"] ?? null;
+    $title = trim($request["title"] ?? "");
+    $description = trim($request["description"] ?? "");
+    $employment_type = trim($request["employment_type"] ?? "");
+    $closing_date = trim($request["closing_date"] ?? "");
+    $no_of_vacancy = $request["no_of_vacancy"] ?? "";
+    $status = trim($request["status"] ?? "");
+    $department_id = $request["department_id"] ?? "";
+
+    $posted_by = $_SESSION["employee"]["id"];
+
+    // Validates
+    if ($id !== null && $id !== "") {
+        $id = filter_var($id, FILTER_VALIDATE_INT);
+
+        if ($id === false || $id <= 0) {
+            apiError("Invalid job ID.", 422);
+        }
+    } else {
+        $id = null;
+    }
+
+    if (empty(trim($title)) || empty($department_id)) {
+        apiError("Job title and department are required.", 422);
+    }
+
+    $allowedStatuses = [AppConstants::JOB_STATUS_DRAFT, AppConstants::JOB_STATUS_PUBLISHED];
+
+    if (!in_array($status, $allowedStatuses, true)) {
+        apiError("Invalid job status.", 422);
+    }
+
+    if ($employment_type !== "" && !in_array($employment_type, AppConstants::EMPLOYMENT_TYPES, true)) {
+        apiError("Invalid employment type.", 422);
+    }
+
+    if ($no_of_vacancy !== "" && $no_of_vacancy !== null) {
+
+        if (filter_var($no_of_vacancy, FILTER_VALIDATE_INT) === false || (int)$no_of_vacancy < 1) {
+            apiError("Number of vacancies must be at least 1.", 422);
+        }
+
+        $no_of_vacancy = (int)$no_of_vacancy;
+
+    } else {
+        $no_of_vacancy = null;
+    }
+
+    if ($department_id !== "" && $department_id !== null) {
+
+        $department_id = filter_var($department_id, FILTER_VALIDATE_INT);
+
+        if ($department_id === false || $department_id <= 0) {
+            apiError("Invalid department selected.", 422);
+        }
+
+        $departmentStmt = $pdo->prepare("SELECT id
+            FROM departments
+            WHERE id = :department_id
+            LIMIT 1
+        ");
+
+        $departmentStmt->execute([
+            "department_id" => $department_id
+        ]);
+
+        if (!$departmentStmt->fetch(PDO::FETCH_ASSOC)) {
+            apiError("Selected department does not exist.", 422);
+        }
+    } else {
+        $department_id = null;
+    }
+
+
+    if ($closing_date !== "") {
+        $deadlineDate = DateTimeImmutable::createFromFormat("Y-m-d", $closing_date);
+
+        if (!$deadlineDate || $deadlineDate->format("Y-m-d") !== $closing_date) {
+            apiError("Invalid closing date.", 422);
+        }
+
+        if ($status === AppConstants::JOB_STATUS_PUBLISHED && $deadlineDate < new DateTimeImmutable("today")) {
+            apiError("Closing date cannot be in the past.", 422);
+        }
+
+    } else {
+        $closing_date = null;
+    }
+
+
+    if ($status === AppConstants::JOB_STATUS_PUBLISHED) {
+
+        if (
+            $title === "" ||
+            $description === "" ||
+            $employment_type === "" ||
+            $closing_date === null ||
+            $no_of_vacancy === null ||
+            $department_id === null
+        ) {
+            apiError("Please complete all required fields before publishing.",422);
+        }
+    }
+
+    // Update existing job
+    if ($id !== null) {
+
+        $checkStmt = $pdo->prepare("SELECT id FROM jobs WHERE id = :id LIMIT 1");
+
+        $checkStmt->execute(["id" => $id]);
+
+        if (!$checkStmt->fetch(PDO::FETCH_ASSOC)) {
+            apiError("Job vacancy not found.", 404);
+        }
+
+        $stmt = $pdo->prepare("
+            UPDATE jobs
+            SET
+                title = :title,
+                description = :description,
+                employment_type = :employment_type,
+                closing_date = :closing_date,
+                no_of_vacancy = :no_of_vacancy,
+                status = :status,
+                department_id = :department_id
+            WHERE id = :id
+        ");
+
+        $stmt->execute([
+            "title" => $title,
+            "description" => $description,
+            "employment_type" => $employment_type,
+            "closing_date" => $closing_date,
+            "no_of_vacancy" => $no_of_vacancy,
+            "status" => $status,
+            "department_id" => $department_id,
+            "id" => $id
+        ]);
+
+        apiSuccess(
+            $status === AppConstants::JOB_STATUS_PUBLISHED
+                ? "Job vacancy updated and published successfully."
+                : "Job draft updated successfully.",
+            [
+                "job_id" => $id,
+                "status" => $status
+            ]
+        );
+
+    } else {
+
+        // Insert new job
+        $stmt = $pdo->prepare("
+            INSERT INTO jobs (
+                title,
+                description,
+                employment_type,
+                closing_date,
+                no_of_vacancy,
+                status,
+                department_id,
+                posted_by,
+                created_at
+            ) VALUES (
+                :title,
+                :description,
+                :employment_type,
+                :closing_date,
+                :no_of_vacancy,
+                :status,
+                :department_id,
+                :posted_by,
+                NOW()
+            )
+        ");
+
+        $stmt->execute([
+            "title" => $title,
+            "description" => $description,
+            "employment_type" => $employment_type,
+            "closing_date" => $closing_date,
+            "no_of_vacancy" => $no_of_vacancy,
+            "status" => $status,
+            "department_id" => $department_id,
+            "posted_by" => $posted_by
+        ]);
+
+        $jobId = (int)$pdo->lastInsertId();
+
+        apiSuccess(
+            $status === AppConstants::JOB_STATUS_PUBLISHED
+                ? "Job vacancy published successfully."
+                : "Job draft saved successfully.",
+            [
+                "job_id" => $jobId,
+                "status" => $status
+            ],
+            201
+        );
+    }
+
+} catch (PDOException $e) {
+
+    logError("Save job database error: " . $e->getMessage());
+    apiError("Database error. Please try again later.", 500);
+
+} catch (Throwable $e) {
+
+    logError("Save job error: " . $e->getMessage());
+    apiError("Something went wrong. Please try again later.", 500);
+}

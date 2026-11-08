@@ -22,7 +22,7 @@ include '../../includes/header.php'; ?>
                 Review Applications
             </a>
 
-            <a href="<?php echo BaseConfig::$BASE_URL; ?>pages/hr/create-job.php"
+            <a href="<?php echo BaseConfig::$BASE_URL; ?>pages/hr/job.php"
                class="btn btn-primary">
                 <i class="fa-solid fa-plus me-1"></i>
                 Post New Job
