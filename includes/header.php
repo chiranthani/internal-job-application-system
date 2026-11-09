@@ -157,3 +157,4 @@ $profileInitial = strtoupper(mb_substr(trim($username), 0, 1));
         </div>
     </nav>
 </header>
+<main>
