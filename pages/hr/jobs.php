@@ -4,12 +4,12 @@ include '../../includes/layout_start.php';
 include '../../includes/header.php';
 ?>
 
-<div class="container-fluid py-4">
+<main class="container-fluid px-3 px-md-4 py-4">
 
     <!-- Page Heading -->
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
         <div>
-            <h3 class="fw-bold mb-1">Job Listings</h3>
+            <h3 class="fw-semibold mb-1">Job Listings</h3>
             <p class="text-muted mb-0">
                 Manage your open roles and published opportunities.
             </p>
@@ -159,28 +159,13 @@ include '../../includes/header.php';
 
                     </div>
 
-                    <!-- Pagination -->
-                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-3 mt-3">
-
-                        <small class="text-muted" id="paginationInfo">
-                            Showing 0 of 0 job listings
-                        </small>
-
-                        <nav aria-label="Job listings pagination">
-                            <ul class="pagination pagination-sm mb-0"
-                                id="pagination">
-                            </ul>
-                        </nav>
-
-                    </div>
-
                 </div>
             </div>
         </div>
 
     </div>
 </div>
-
+</main>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
 
@@ -190,16 +175,13 @@ document.addEventListener('DOMContentLoaded', function () {
     const API_URL = BASE_URL + 'api/job-list.php';
     const JOB_FORM_URL = BASE_URL + 'pages/hr/job.php';
     const APPLICATIONS_URL = BASE_URL + 'pages/hr/job-applications.php';
-    const ROWS_PER_PAGE = 10;
 
     let jobs = [];
-    let currentPage = 1;
     let selectedDepartments = new Set();
     let selectedStatus = 'all';
 
     const jobsTableBody = document.getElementById('jobsTableBody');
     const departmentFilters = document.getElementById('departmentFilters');
-    const pagination = document.getElementById('pagination');
 
     function escapeHtml(value) {
         const div = document.createElement('div');
@@ -332,23 +314,11 @@ document.addEventListener('DOMContentLoaded', function () {
     function renderJobs() {
 
         const filteredJobs = getFilteredJobs();
-        const totalPages = Math.max(
-            1,
-            Math.ceil(filteredJobs.length / ROWS_PER_PAGE)
-        );
-
-        currentPage = Math.min(currentPage, totalPages);
-        const startIndex = (currentPage - 1) * ROWS_PER_PAGE;
-
-        const paginatedJobs = filteredJobs.slice(
-            startIndex,
-            startIndex + ROWS_PER_PAGE
-        );
 
         document.getElementById('totalJobs').textContent =
             `${filteredJobs.length} total`;
 
-        if (paginatedJobs.length === 0) {
+        if (filteredJobs.length === 0) {
 
             jobsTableBody.innerHTML = `
                 <tr>
@@ -362,112 +332,56 @@ document.addEventListener('DOMContentLoaded', function () {
                 </tr>
             `;
 
-        } else {
-
-            jobsTableBody.innerHTML = paginatedJobs.map(job => `
-
-                <tr>
-
-                    <td>
-                        <span class="fw-semibold">
-                            ${escapeHtml(job.title)}
-                        </span>
-                    </td>
-
-                    <td class="text-muted">
-                        ${escapeHtml(job.department_name || '-')}
-                    </td>
-
-                    <td class="text-muted">
-                        ${escapeHtml(job.employment_type || '-')}
-                    </td>
-
-                    <td>
-                        ${getStatusBadge(job.status)}
-                    </td>
-
-                    <td>
-                        <span class="fw-semibold">
-                            ${Number(job.applicants_count || 0)}
-                        </span>
-                    </td>
-
-                    <td class="text-end text-nowrap">
-
-                        <a href="${JOB_FORM_URL}?id=${encodeURIComponent(job.id)}"
-                           class="btn btn-sm btn-outline-primary"
-                           title="Edit Job">
-                            <i class="fa-solid fa-pen"></i>
-                        </a>
-
-                        <a href="${APPLICATIONS_URL}?job_id=${encodeURIComponent(job.id)}"
-                           class="btn btn-sm btn-outline-secondary ms-1"
-                           title="View Applications">
-                            <i class="fa-solid fa-eye"></i>
-                        </a>
-
-                    </td>
-
-                </tr>
-
-            `).join('');
-
+            return;
         }
 
-        renderPagination(filteredJobs.length, totalPages);
+        jobsTableBody.innerHTML = filteredJobs.map(job => `
 
-    }
+            <tr>
 
-    // Render pagination
-    function renderPagination(totalRecords, totalPages) {
+                <td>
+                    <span class="fw-semibold">
+                        ${escapeHtml(job.title)}
+                    </span>
+                </td>
 
-        const start = totalRecords === 0
-            ? 0
-            : (currentPage - 1) * ROWS_PER_PAGE + 1;
+                <td class="text-muted">
+                    ${escapeHtml(job.department_name || '-')}
+                </td>
 
-        const end = Math.min(
-            currentPage * ROWS_PER_PAGE,
-            totalRecords
-        );
+                <td class="text-muted">
+                    ${escapeHtml(job.employment_type || '-')}
+                </td>
 
-        document.getElementById('paginationInfo').textContent =
-            `Showing ${start}–${end} of ${totalRecords} job listings`;
+                <td>
+                    ${getStatusBadge(job.status)}
+                </td>
 
-        let html = '';
+                <td>
+                    <span class="fw-semibold">
+                        ${Number(job.applicants_count || 0)}
+                    </span>
+                </td>
 
-        html += `
-            <li class="page-item ${currentPage === 1 ? 'disabled' : ''}">
-                <button class="page-link"
-                        data-page="${currentPage - 1}"
-                        ${currentPage === 1 ? 'disabled' : ''}>
-                    Previous
-                </button>
-            </li>
-        `;
+                <td class="text-end text-nowrap">
 
-        for (let i = 1; i <= totalPages; i++) {
+                    <a href="${JOB_FORM_URL}?id=${encodeURIComponent(job.id)}"
+                       class="btn btn-sm btn-outline-primary"
+                       title="Edit Job">
+                        <i class="fa-solid fa-pen"></i>
+                    </a>
 
-            html += `
-                <li class="page-item ${currentPage === i ? 'active' : ''}">
-                    <button class="page-link" data-page="${i}">
-                        ${i}
-                    </button>
-                </li>
-            `;
+                    <a href="${APPLICATIONS_URL}?job_id=${encodeURIComponent(job.id)}"
+                       class="btn btn-sm btn-outline-secondary ms-1"
+                       title="View Applications">
+                        <i class="fa-solid fa-eye"></i>
+                    </a>
 
-        }
+                </td>
 
-        html += `
-            <li class="page-item ${currentPage === totalPages ? 'disabled' : ''}">
-                <button class="page-link"
-                        data-page="${currentPage + 1}"
-                        ${currentPage === totalPages ? 'disabled' : ''}>
-                    Next
-                </button>
-            </li>
-        `;
+            </tr>
 
-        pagination.innerHTML = html;
+        `).join('');
 
     }
 
@@ -486,7 +400,6 @@ document.addEventListener('DOMContentLoaded', function () {
             selectedDepartments.delete(department);
         }
 
-        currentPage = 1;
         renderJobs();
 
     });
@@ -496,7 +409,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
         input.addEventListener('change', function () {
             selectedStatus = this.value;
-            currentPage = 1;
 
             renderJobs();
 
@@ -509,27 +421,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
         selectedDepartments.clear();
         selectedStatus = 'all';
-        currentPage = 1;
 
         document.querySelectorAll('.department-filter').forEach(input => {
             input.checked = false;
         });
 
         document.getElementById('statusAll').checked = true;
-
-        renderJobs();
-
-    });
-
-
-    pagination.addEventListener('click', function (event) {
-
-        const button = event.target.closest('[data-page]');
-        if (!button || button.disabled) {
-            return;
-        }
-
-        currentPage = Number(button.dataset.page);
 
         renderJobs();
 

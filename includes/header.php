@@ -15,14 +15,13 @@ $profileInitial = strtoupper(mb_substr(trim($username), 0, 1));
 ?>
 
 </head>
-<body>
+<body class="bg-light">
 
 <header class="bg-white border-bottom shadow-sm">
     <nav class="navbar navbar-expand-lg container-fluid px-3 px-md-4 py-2">
 
-            <!-- Logo and Application Details -->
             <a class="navbar-brand d-flex align-items-center gap-2 me-4"
-            href="<?php echo BaseConfig::$BASE_URL; ?>home.php">
+            href="#">
 
                 <img
                     src="<?php echo BaseConfig::$BASE_URL; ?>assets/images/logo.png"
@@ -43,19 +42,7 @@ $profileInitial = strtoupper(mb_substr(trim($username), 0, 1));
 
             </a>
 
-        <!-- Mobile Toggle -->
-        <button
-            class="navbar-toggler"
-            type="button"
-            data-bs-toggle="collapse"
-            data-bs-target="#mainNavbar"
-            aria-controls="mainNavbar"
-            aria-expanded="false"
-            aria-label="Toggle navigation"
-        >
-            <span class="navbar-toggler-icon"></span>
-        </button>
-
+       
         <!-- Navbar Content -->
         <div class="collapse navbar-collapse" id="mainNavbar">
 
@@ -127,7 +114,6 @@ $profileInitial = strtoupper(mb_substr(trim($username), 0, 1));
                     <!-- Profile Avatar and Name -->
 
                     <div class="d-flex align-items-center gap-2">
-
                         <div
                             class="profile-avatar"
                             title="<?php echo htmlspecialchars($username); ?>"
@@ -157,4 +143,3 @@ $profileInitial = strtoupper(mb_substr(trim($username), 0, 1));
         </div>
     </nav>
 </header>
-<main>

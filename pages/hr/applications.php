@@ -7,7 +7,7 @@ include '../../includes/header.php';
 
 ?>
 
-<div class="container-fluid py-4">
+<main class="container-fluid px-3 px-md-4 py-4">
 
     <!-- Page heading -->
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
@@ -96,8 +96,7 @@ include '../../includes/header.php';
 
     </div>
 
-</div>
-
+</main>
 <style>
     #pipelineBoard .card {
         border: 1px solid #dee2e6;

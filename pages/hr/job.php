@@ -7,7 +7,7 @@ $jobId = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 $isEdit = $jobId !== null && $jobId !== false && $jobId > 0;
 ?>
 
-<main class="container-fluid bg-light min-vh-100 px-3 px-md-4 py-4">
+<main class="container-fluid px-3 px-md-4 py-4">
 
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
         <div>

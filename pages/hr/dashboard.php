@@ -4,7 +4,7 @@ include '../../includes/layout_start.php';
 require '../../permission-check.php';
 include '../../includes/header.php'; ?>
 
-<main class="container-fluid px-3 px-md-4 py-4 hr-dashboard">
+<main class="container-fluid px-3 px-md-4 py-4">
 
     <!-- Dashboard Heading -->
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
