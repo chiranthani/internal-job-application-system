@@ -1,4 +1,3 @@
-
 <?php
 
 header("Content-Type: application/json; charset=UTF-8");
@@ -18,7 +17,10 @@ try {
         throw new RuntimeException("Database connection is not available.");
     }
 
-    $stmt = $pdo->prepare("SELECT jobs.*,departments.name AS department_name FROM jobs INNER JOIN departments ON departments.id=jobs.department_id ORDER BY id DESC
+    $stmt = $pdo->prepare("SELECT jobs.*,departments.name AS department_name FROM jobs 
+    INNER JOIN departments ON departments.id=jobs.department_id 
+    WHERE jobs.deleted_at IS NULL
+    ORDER BY id DESC
     ");
 
     $stmt->execute();

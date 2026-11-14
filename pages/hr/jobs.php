@@ -188,12 +188,19 @@ document.addEventListener('DOMContentLoaded', function () {
         return div.innerHTML;
     }
 
-    function showMessage(message, type = 'danger') {
+    let messageTimer;
+
+    function showMessage(message, type = 'danger', duration = 5000) {
         const element = document.getElementById('pageMessage');
+
+        clearTimeout(messageTimer); // restart timer if already showing a message
 
         element.className = `alert alert-${type}`;
         element.textContent = message;
-        element.classList.remove('d-none');
+
+        messageTimer = setTimeout(function () {
+            element.classList.add('d-none');
+        }, duration);
     }
 
     async function loadJobs() {
@@ -357,7 +364,13 @@ document.addEventListener('DOMContentLoaded', function () {
                 </td>
 
                 <td class="text-end text-nowrap">
-                    
+                    <button type="button"
+                            class="btn btn-sm btn-outline-danger"
+                            title="Delete Job"
+                            onclick="deleteJob(${Number(job.id)})">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+
                     <a href="${JOB_FORM_URL}?id=${encodeURIComponent(job.id)}"
                        class="btn btn-sm btn-outline-primary"
                        title="Edit Job">
@@ -395,6 +408,37 @@ document.addEventListener('DOMContentLoaded', function () {
 
     });
 
+
+    window.deleteJob = async function (id) {
+
+        if (!confirm('Are you sure you want to delete this job?')) {
+            return;
+        }
+
+        try {
+            const response = await fetch(BASE_URL + 'api/job-delete.php', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify({ id: id })
+            });
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error(result.message || 'Unable to delete the job.');
+            }
+
+            showMessage('Job deleted successfully.', 'success');
+            loadJobs();
+
+        } catch (error) {
+            showMessage(error.message, 'danger');
+        }
+    };
 
     document.querySelectorAll('.status-filter').forEach(input => {
 
