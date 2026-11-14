@@ -5,6 +5,12 @@ $currentPath = $_SERVER['PHP_SELF'];
 $userRole =  $_SESSION['employee']['employee_type'] ?? 0;
 $allowed = true;
 
+if (!isset($_SESSION['employee'])) {
+    session_unset();
+    session_destroy();
+    header("Location: " . BaseConfig::$BASE_URL . "index.php");
+    exit;
+}
 
 foreach ($ACCESS_RULES as $path => $roles) {
 
