@@ -1,0 +1,131 @@
+.pipeline-wrapper {
+    overflow-x: auto;
+    padding-bottom: 10px;
+}
+
+.pipeline-board {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(180px, 1fr));
+    gap: 16px;
+    min-width: 1150px;
+}
+
+.pipeline-column {
+    background: #e7edf4;
+    border: 1px solid #dfe6ee;
+    border-radius: 13px;
+    padding: 15px;
+    min-height: 470px;
+}
+
+.column-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #d6dfe9;
+    padding-bottom: 12px;
+    margin-bottom: 14px;
+}
+
+.column-header h6 {
+    font-size: 13px;
+    font-weight: 600;
+    margin: 0;
+    color: #193752;
+}
+
+.column-count {
+    background: #f4f7fa;
+    color: #71859b;
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.applicant-card {
+    background: #fff;
+    border: 1px solid #e3e9f0;
+    border-radius: 9px;
+    padding: 13px;
+    margin-bottom: 12px;
+}
+
+.applicant-card h6 {
+    font-size: 13px;
+    font-weight: 600;
+    color: #193752;
+    margin-bottom: 5px;
+}
+
+.applicant-card .email {
+    font-size: 11px;
+    color: #71859b;
+    margin-bottom: 10px;
+    overflow-wrap: anywhere;
+}
+
+.applicant-divider {
+    border-top: 1px solid #e4eaf1;
+    margin: 10px 0;
+}
+
+.applicant-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 5px;
+}
+
+.applied-date {
+    font-size: 11px;
+    color: #9aaabd;
+}
+
+.details-link {
+    color: #193752;
+    text-decoration: none;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.details-link:hover {
+    color: #0d6efd;
+}
+
+.status-label {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 5px 9px;
+    border-radius: 5px;
+    margin-bottom: 9px;
+}
+
+.status-interview {
+    color: #174a78;
+    background: #e8f0fa;
+}
+
+.status-offer {
+    color: #a76a08;
+    background: #fff3dd;
+}
+
+.empty-message {
+    color: #a4b1c0;
+    font-size: 12px;
+    text-align: center;
+    padding-top: 45px;
+}
+
+.job-select {
+    min-width: 280px;
+    font-size: 13px;
+}
+
+@media (max-width: 768px) {
+    .job-select {
+        width: 100%;
+    }
+}

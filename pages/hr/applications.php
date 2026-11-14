@@ -13,338 +13,213 @@ include '../../includes/header.php';
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
 
         <div>
-            <h3 class="mb-1">Hiring Pipeline</h3>
-            <p class="text-secondary mb-0" id="pipelineSub">
-                Manage job applications by stage.
+            <h3 class="mb-1" id="pipelineTitle">
+                Hiring Pipeline: Senior Software Engineer
+            </h3>
+            <p class="text-secondary mb-0" id="pipelineSubtitle">
+                Engineering Department • 8 Applicants total
             </p>
         </div>
 
         <div>
-            <select class="form-select" id="jobSelect" style="min-width: 280px;">
-                <option value="">Loading jobs...</option>
+            <select class="form-select job-select" id="jobSelect">
+                <option value="1">JOB-001 Senior Software Engineer</option>
+                <option value="2">JOB-002 UI/UX Designer</option>
             </select>
         </div>
 
     </div>
 
-    <!-- Error message -->
-    <div class="alert alert-danger d-none" id="errorMessage"></div>
 
-    <!-- Loading -->
-    <div class="text-center py-5 d-none" id="loading">
-        <div class="spinner-border text-primary"></div>
-        <p class="text-secondary mt-2">Loading applications...</p>
-    </div>
+    <!-- Hiring pipeline -->
+    <div class="pipeline-wrapper">
 
-    <!-- Pipeline board -->
-    <div class="row g-3" id="pipelineBoard">
-        <input type="hidden" id="jobId" value="<?=(int)$jobId?>" >
-        <!-- Applied -->
-        <div class="col-12 col-md-6 col-xl">
-            <div class="card h-100">
-                <div class="card-header bg-light d-flex justify-content-between">
-                    <strong>Applied</strong>
-                    <span class="badge bg-secondary" id="appliedCount">0</span>
+        <div class="pipeline-board" id="job1Pipeline">
+
+            <!-- applied -->
+            <div class="pipeline-column">
+
+                <div class="column-header">
+                    <h6>New</h6>
+                    <span class="column-count">1</span>
                 </div>
-                <div class="card-body bg-light" id="appliedList"></div>
+
+                <div class="applicant-card">
+                    <h6>John Doe</h6>
+                    <p class="email">email@work.lk</p>
+
+                    <div class="applicant-divider"></div>
+
+                    <div class="applicant-footer">
+                        <span class="applied-date">Applied Sep 28</span>
+                        <a href="<?php echo BaseConfig::$BASE_URL; ?>pages/hr/application-overview.php" class="details-link">Details →</a>
+                    </div>
+                </div>
+
             </div>
-        </div>
 
-        <!-- Shortlisted -->
-        <div class="col-12 col-md-6 col-xl">
-            <div class="card h-100">
-                <div class="card-header bg-light d-flex justify-content-between">
-                    <strong>In Review</strong>
-                    <span class="badge bg-info" id="shortlistedCount">0</span>
+
+            <!-- review -->
+            <div class="pipeline-column">
+
+                <div class="column-header">
+                    <h6>Review</h6>
+                    <span class="column-count">2</span>
                 </div>
-                <div class="card-body bg-light" id="shortlistedList"></div>
+
+                <div class="applicant-card">
+                    <h6>Diana Prince</h6>
+                    <p class="email">email1@work.lk</p>
+                    <div class="applicant-divider"></div>
+                    <div class="applicant-footer">
+                        <span class="applied-date">Applied Sep 18</span>
+                        <a href="<?php echo BaseConfig::$BASE_URL; ?>pages/hr/application-overview.php" class="details-link">Details →</a>
+                    </div>
+                </div>
+
+                <div class="applicant-card">
+                    <h6>Barry Allen</h6>
+                    <p class="email">email3@work.lk</p>
+                    <div class="applicant-divider"></div>
+                    <div class="applicant-footer">
+                        <span class="applied-date">Applied Sep 17</span>
+                        <a href="<?php echo BaseConfig::$BASE_URL; ?>pages/hr/application-overview.php" class="details-link">Details →</a>
+                    </div>
+                </div>
+
             </div>
-        </div>
 
-        <!-- Interview -->
-        <div class="col-12 col-md-6 col-xl">
-            <div class="card h-100">
-                <div class="card-header bg-light d-flex justify-content-between">
-                    <strong>Interview</strong>
-                    <span class="badge bg-warning text-dark" id="interviewCount">0</span>
+
+            <!-- interview -->
+            <div class="pipeline-column">
+
+                <div class="column-header">
+                    <h6>Interview</h6>
+                    <span class="column-count">1</span>
                 </div>
-                <div class="card-body bg-light" id="interviewList"></div>
+
+                <div class="applicant-card">
+                    <h6>Clark Kent</h6>
+                    <p class="email">clark.kent@work.lk</p>
+                    <span class="status-label status-interview">
+                        SCHEDULED
+                    </span>
+                    <div class="applicant-divider"></div>
+                    <div class="applicant-footer">
+                        <span class="applied-date">Applied Sep 15</span>
+                        <a href="<?php echo BaseConfig::$BASE_URL; ?>pages/hr/application-overview.php" class="details-link">Details →</a>
+                    </div>
+                </div>
+
             </div>
-        </div>
 
-        <!-- Hired -->
-        <div class="col-12 col-md-6 col-xl">
-            <div class="card h-100">
-                <div class="card-header bg-light d-flex justify-content-between">
-                    <strong>Hired</strong>
-                    <span class="badge bg-success" id="hiredCount">0</span>
+
+            <!-- Offer -->
+            <div class="pipeline-column">
+
+                <div class="column-header">
+                    <h6>Offer</h6>
+                    <span class="column-count">1</span>
                 </div>
-                <div class="card-body bg-light" id="hiredList"></div>
+
+                <div class="applicant-card">
+                    <h6>Victor Stone</h6>
+                    <p class="email">victor.stone@work.lk</p>
+                    <span class="status-label status-offer">
+                        RESPOND PENDING
+                    </span>
+                    <div class="applicant-divider"></div>
+                    <div class="applicant-footer">
+                        <span class="applied-date">Applied Sep 14</span>
+                        <a href="<?php echo BaseConfig::$BASE_URL; ?>pages/hr/application-overview.php" class="details-link">Details →</a>
+                    </div>
+                </div>
+
             </div>
-        </div>
 
-        <!-- Rejected -->
-        <div class="col-12 col-md-6 col-xl">
-            <div class="card h-100">
-                <div class="card-header bg-light d-flex justify-content-between">
-                    <strong>Rejected</strong>
-                    <span class="badge bg-danger" id="rejectedCount">0</span>
+
+            <!-- hired -->
+            <div class="pipeline-column">
+
+                <div class="column-header">
+                    <h6>Hired</h6>
+                    <span class="column-count">0</span>
                 </div>
-                <div class="card-body bg-light" id="rejectedList"></div>
+
+                <p class="empty-message">No candidates yet</p>
+
+            </div>
+
+
+            <!-- Rejected -->
+            <div class="pipeline-column">
+
+                <div class="column-header">
+                    <h6>Rejected</h6>
+                    <span class="column-count">3</span>
+                </div>
+
+                <div class="applicant-card">
+                    <h6>Lex Luthor</h6>
+                    <p class="email">lex.luthor@work.lk</p>
+
+                    <div class="applicant-divider"></div>
+
+                    <div class="applicant-footer">
+                        <span class="applied-date">Applied Sep 12</span>
+                        <a href="<?php echo BaseConfig::$BASE_URL; ?>pages/hr/application-overview.php" class="details-link">Details →</a>
+                    </div>
+                </div>
+
+                <div class="applicant-card">
+                    <h6>James Dew</h6>
+                    <p class="email">email10@work.lk</p>
+
+                    <div class="applicant-divider"></div>
+
+                    <div class="applicant-footer">
+                        <span class="applied-date">Applied Sep 14</span>
+                        <a href="<?php echo BaseConfig::$BASE_URL; ?>pages/hr/application-overview.php" class="details-link">Details →</a>
+                    </div>
+                </div>
+
+                <div class="applicant-card">
+                    <h6>Fed Lopuze</h6>
+                    <p class="email">email11@work.lk</p>
+
+                    <div class="applicant-divider"></div>
+
+                    <div class="applicant-footer">
+                        <span class="applied-date">Applied Sep 14</span>
+                        <a href="<?php echo BaseConfig::$BASE_URL; ?>pages/hr/application-overview.php" class="details-link">Details →</a>
+                    </div>
+                </div>
+
             </div>
         </div>
 
     </div>
 
 </main>
-<style>
-    #pipelineBoard .card {
-        border: 1px solid #dee2e6;
-        min-height: 350px;
-    }
 
-    #pipelineBoard .card-body {
-        padding: 12px;
-    }
-
-    .applicant-card {
-        background: #fff;
-        border: 1px solid #dee2e6;
-        border-radius: 8px;
-        padding: 12px;
-        margin-bottom: 12px;
-    }
-
-    .applicant-card h6 {
-        font-size: 14px;
-        font-weight: 600;
-    }
-
-    .applicant-card p {
-        font-size: 12px;
-        color: #6c757d;
-        margin-bottom: 8px;
-        overflow-wrap: anywhere;
-    }
-</style>
 
 <script>
-
-document.addEventListener('DOMContentLoaded', function () {
-
-    const app = document.getElementById('pipelineApp');
-    const BASE_URL = document.querySelector('meta[name="base-url"]')?.content
-        || <?php echo json_encode(BaseConfig::$BASE_URL); ?>;
-
-    const PIPELINE_API_URL = BASE_URL + 'api/pipeline.php';
-    const REVIEW_URL = BASE_URL + 'pages/hr/application-review.php';
-    const initialJobId = document.getElementById('jobId').value;
+    
 
     const jobSelect = document.getElementById('jobSelect');
-    const board = document.getElementById('pipelineBoard');
-    const loading = document.getElementById('loading');
-    const errorMessage = document.getElementById('errorMessage');
 
-    const stages = {
-        <?php echo json_encode(AppConstants::APPLICATION_STATUS['APPLIED']); ?>: {
-            list: 'appliedList',
-            count: 'appliedCount'
+    const jobDetails = {
+        1: {
+            title: 'Senior Software Engineer',
+            department: 'Engineering Department',
+            total: 8
         },
-        <?php echo json_encode(AppConstants::APPLICATION_STATUS['IN_REVIEW']); ?>: {
-            list: 'shortlistedList',
-            count: 'shortlistedCount'
-        },
-        <?php echo json_encode(AppConstants::APPLICATION_STATUS['INTERVIEW']); ?>: {
-            list: 'interviewList',
-            count: 'interviewCount'
-        },
-        <?php echo json_encode(AppConstants::APPLICATION_STATUS['HIRED']); ?>: {
-            list: 'hiredList',
-            count: 'hiredCount'
-        },
-        <?php echo json_encode(AppConstants::APPLICATION_STATUS['OFFERED']); ?>: {
-            list: 'rejectedList',
-            count: 'rejectedCount'
+        2: {
+            title: 'UI/UX Designer',
+            department: 'Design Department',
+            total: 0
         }
     };
-
-
-    function loadPipeline(jobId = '') {
-
-        loading.classList.remove('d-none');
-        board.classList.add('d-none');
-        errorMessage.classList.add('d-none');
-
-        fetch(PIPELINE_API_URL + '?job=' + encodeURIComponent(jobId), {
-            method: 'GET',
-            headers: {
-                'Accept': 'application/json'
-            }
-        })
-        .then(response => {
-
-            if (!response.ok) {
-                throw new Error('Failed to retrieve pipeline data.');
-            }
-
-            return response.json();
-        })
-        .then(response => {
-
-            if (!response.success) {
-                throw new Error(response.message || 'Something went wrong.');
-            }
-
-            loadJobs(response.data.jobs, jobId);
-
-            displayApplications(response.data.applications);
-
-            document.getElementById('pipelineSub').textContent =
-                response.data.applications.length + ' applications';
-
-            loading.classList.add('d-none');
-            board.classList.remove('d-none');
-
-        })
-        .catch(error => {
-
-            loading.classList.add('d-none');
-
-            errorMessage.textContent = error.message;
-            errorMessage.classList.remove('d-none');
-
-        });
-    }
-
-
-    // Load job dropdown
-    function loadJobs(jobs, selectedJobId) {
-
-        jobSelect.innerHTML = '';
-
-        if (!jobs.length) {
-
-            jobSelect.innerHTML = '<option value="">No jobs available</option>';
-            return;
-        }
-
-        jobs.forEach(job => {
-
-            const option = document.createElement('option');
-
-            option.value = job.id;
-            option.textContent = job.title;
-
-            if (String(job.id) === String(selectedJobId)) {
-                option.selected = true;
-            }
-
-            jobSelect.appendChild(option);
-
-        });
-
-        // If no job was selected, select the first job
-        if (!selectedJobId) {
-            jobSelect.value = jobs[0].id;
-        }
-    }
-
-
-    // Display applications
-    function displayApplications(applications) {
-
-        // Clear previous applications
-        Object.values(stages).forEach(stage => {
-            document.getElementById(stage.list).innerHTML = '';
-        });
-
-        // Reset counts
-        Object.values(stages).forEach(stage => {
-            document.getElementById(stage.count).textContent = '0';
-        });
-
-        const counts = {};
-
-        Object.keys(stages).forEach(stage => {
-            counts[stage] = 0;
-        });
-
-        // Loop through applications
-        applications.forEach(application => {
-
-            const stage = Object.keys(stages).find(item =>
-                item.toLowerCase() === String(application.stage).toLowerCase()
-            );
-
-            if (!stage) {
-                return;
-            }
-
-            counts[stage]++;
-
-            const card = document.createElement('div');
-            card.className = 'applicant-card';
-
-            const name = document.createElement('h6');
-            name.textContent = application.applicant_name || 'Unknown applicant';
-
-            const email = document.createElement('p');
-            email.textContent = application.email || '';
-
-            const date = document.createElement('p');
-            date.textContent = 'Applied: ' + (application.applied_at || '');
-
-            const link = document.createElement('a');
-            link.className = 'btn btn-sm btn-outline-primary w-100';
-            link.textContent = 'View Application';
-
-            link.href = REVIEW_URL + '?id=' + encodeURIComponent(application.id);
-
-            card.appendChild(name);
-            card.appendChild(email);
-            card.appendChild(date);
-            card.appendChild(link);
-
-            document.getElementById(stages[stage].list).appendChild(card);
-
-        });
-
-        // Update counts and empty messages
-        Object.keys(stages).forEach(stage => {
-
-            const list = document.getElementById(stages[stage].list);
-
-            document.getElementById(stages[stage].count).textContent =
-                counts[stage];
-
-            if (counts[stage] === 0) {
-
-                const emptyMessage = document.createElement('p');
-
-                emptyMessage.className =
-                    'text-secondary text-center small py-3';
-
-                emptyMessage.textContent = 'No applications';
-
-                list.appendChild(emptyMessage);
-            }
-
-        });
-    }
-
-
-    // When selecting another job
-    jobSelect.addEventListener('change', function () {
-
-        loadPipeline(this.value);
-
-    });
-
-
-    // Initial API call
-    loadPipeline(initialJobId);
-
-});
 
 </script>
 
