@@ -1,6 +1,6 @@
-
-<?php include '../../includes/layout_start.php'; ?>
-<?php include '../../includes/header.php'; ?>
+<?php include '../../includes/layout_start.php'; 
+require '../../permission-check.php';
+include '../../includes/header.php'; ?>
 
 <?php
 $jobId = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);

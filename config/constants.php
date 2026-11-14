@@ -19,6 +19,7 @@ class AppConstants {
     // job post status
     const JOB_STATUS_DRAFT = 'DRAFT';
     const JOB_STATUS_PUBLISHED = 'PUBLISHED';
+    const JOB_STATUS_CLOSED = 'CLOSED';
 
     // application statues
     const APPLICATION_STATUS = [
@@ -31,6 +32,11 @@ class AppConstants {
         'OFFER_ACCEPTED'=> 'Offer Accepted',
         'WITHDRAWN' => 'Withdrawn',
         'HIRED'=> 'Hired'
+    ];
+
+    const OFFER_RESPONSE = [
+        'ACCEPTED' => 'Offer Accepted',
+        'REJECTED' => 'Offer Rejected'
     ];
   
 

@@ -1,6 +1,7 @@
 
 <?php
 include '../../includes/layout_start.php';
+require '../../permission-check.php';
 include '../../includes/header.php';
 ?>
 
@@ -117,7 +118,7 @@ include '../../includes/header.php';
 
                     <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-4">
                         <h5 class="fw-bold mb-0">
-                            Active Listings
+                            Job Listings
                             <span class="badge bg-light text-dark border ms-2"
                                   id="totalJobs">
                                 0 total
@@ -168,8 +169,7 @@ include '../../includes/header.php';
 <script>
 document.addEventListener('DOMContentLoaded', function () {
 
-    const BASE_URL = document.querySelector('meta[name="base-url"]')?.content
-        || <?php echo json_encode(BaseConfig::$BASE_URL); ?>;
+    const BASE_URL = <?php echo json_encode(BaseConfig::$BASE_URL); ?>;
 
     const API_URL = BASE_URL + 'api/job-list.php';
     const JOB_FORM_URL = BASE_URL + 'pages/hr/job.php';

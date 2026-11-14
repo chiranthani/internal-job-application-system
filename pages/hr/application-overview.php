@@ -3,6 +3,7 @@
 $applicationId = $_GET['application'] ?? '';
 
 include '../../includes/layout_start.php';
+require '../../permission-check.php';
 include '../../includes/header.php';
 ?>
 

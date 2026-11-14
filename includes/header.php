@@ -115,7 +115,7 @@ $profileInitial = strtoupper(mb_substr(trim($username), 0, 1));
 
                     <div class="d-flex align-items-center gap-2">
                         <div
-                            class="profile-avatar"
+                            class="profile-avatar-navbar"
                             title="<?php echo htmlspecialchars($username); ?>"
                         >
                             <?php echo htmlspecialchars($profileInitial); ?>

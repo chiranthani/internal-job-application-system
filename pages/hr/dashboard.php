@@ -1,4 +1,3 @@
-
 <?php 
 include '../../includes/layout_start.php';
 require '../../permission-check.php';
@@ -126,15 +125,12 @@ include '../../includes/header.php'; ?>
 
     <!-- Recent Job Postings -->
     <div class="card recent-jobs-card">
-
         <div class="card-body p-3 p-md-4">
-
             <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3">
 
                 <h5 class="fw-semibold mb-0">
-                    Recent Active Job Postings
+                    Recent Job Postings
                 </h5>
-
                 <a href="<?php echo BaseConfig::$BASE_URL; ?>pages/hr/jobs.php"
                    class="text-decoration-none fw-semibold small">
                     View all job listings
@@ -143,10 +139,8 @@ include '../../includes/header.php'; ?>
 
             </div>
 
-            <!-- API Error -->
             <div id="jobsError" class="alert alert-danger d-none" role="alert"></div>
 
-            <!-- Jobs Table -->
             <div class="table-responsive">
                 <table class="table align-middle dashboard-jobs-table mb-0">
 
@@ -174,7 +168,6 @@ include '../../includes/header.php'; ?>
                 </table>
             </div>
 
-            <!-- Empty State -->
             <div id="jobsEmpty" class="text-center py-5 d-none">
                 <i class="fa-regular fa-folder-open fs-1 text-secondary mb-3"></i>
                 <p class="text-secondary mb-0">No job postings found.</p>
@@ -184,5 +177,15 @@ include '../../includes/header.php'; ?>
     </div>
 
 </main>
+
+<script>
+    const BASE_URL = <?= json_encode(BaseConfig::$BASE_URL) ?>;
+    const JOB_STATUS = {
+        DRAFT: <?php echo json_encode(AppConstants::JOB_STATUS_DRAFT); ?>,
+        PUBLISHED: <?php echo json_encode(AppConstants::JOB_STATUS_PUBLISHED); ?>,
+        CLOSED: <?php echo json_encode(AppConstants::JOB_STATUS_CLOSED); ?>
+    };
+</script>
+<script src="<?= BaseConfig::$BASE_URL ?>assets/js/hr/hr-dashboard.js"></script>
 
 <?php include '../../includes/layout_end.php'; ?>

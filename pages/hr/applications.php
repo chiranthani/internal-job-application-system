@@ -3,6 +3,7 @@
 $jobId = $_GET['job_id'] ?? '';
 
 include '../../includes/layout_start.php';
+require '../../permission-check.php';
 include '../../includes/header.php';
 
 ?>
