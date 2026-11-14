@@ -15,7 +15,7 @@ include '../../includes/header.php';
             </p>
         </div>
 
-        <a href="<?php echo BaseConfig::$BASE_URL; ?>pages/hr/job-form.php"
+        <a href="<?php echo BaseConfig::$BASE_URL; ?>pages/hr/job.php"
            class="btn btn-primary">
             <i class="fa-solid fa-plus me-2"></i>Post New Job
         </a>
@@ -52,7 +52,6 @@ include '../../includes/header.php';
                     <!-- Status Filter -->
                     <div class="mb-3">
                         <label class="fw-semibold mb-3">Listing Status</label>
-
                         <div class="form-check mb-2">
                             <input class="form-check-input status-filter"
                                    type="radio"
@@ -126,16 +125,16 @@ include '../../includes/header.php';
                         </h5>
                     </div>
 
-                    <!-- Table -->
+            
                     <div class="table-responsive">
 
                         <table class="table table-hover align-middle">
-
                             <thead class="table-light">
                                 <tr>
-                                    <th class="py-3">Role Title</th>
+                                    <th class="py-3">Job Title</th>
                                     <th>Department</th>
                                     <th>Employment Type</th>
+                                    <th>Closing Date</th>
                                     <th>Status</th>
                                     <th>Applicants</th>
                                     <th class="text-end">Actions</th>
@@ -144,7 +143,7 @@ include '../../includes/header.php';
 
                             <tbody id="jobsTableBody">
                                 <tr>
-                                    <td colspan="6" class="text-center py-5">
+                                    <td colspan="7" class="text-center py-5">
                                         <div class="spinner-border text-primary"
                                              role="status">
                                         </div>
@@ -174,7 +173,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     const API_URL = BASE_URL + 'api/job-list.php';
     const JOB_FORM_URL = BASE_URL + 'pages/hr/job.php';
-    const APPLICATIONS_URL = BASE_URL + 'pages/hr/job-applications.php';
+    const APPLICATIONS_URL = BASE_URL + 'pages/hr/applications.php';
 
     let jobs = [];
     let selectedDepartments = new Set();
@@ -226,7 +225,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             jobsTableBody.innerHTML = `
                 <tr>
-                    <td colspan="6" class="text-center text-danger py-5">
+                    <td colspan="7" class="text-center text-danger py-5">
                         <i class="fa-solid fa-circle-exclamation fa-2x mb-3"></i>
                         <p class="mb-0">${escapeHtml(error.message)}</p>
                     </td>
@@ -315,14 +314,13 @@ document.addEventListener('DOMContentLoaded', function () {
 
         const filteredJobs = getFilteredJobs();
 
-        document.getElementById('totalJobs').textContent =
-            `${filteredJobs.length} total`;
+        document.getElementById('totalJobs').textContent = `${filteredJobs.length} total`;
 
         if (filteredJobs.length === 0) {
 
             jobsTableBody.innerHTML = `
                 <tr>
-                    <td colspan="6" class="text-center py-5">
+                    <td colspan="7" class="text-center py-5">
                         <i class="fa-solid fa-folder-open fa-2x text-muted mb-3"></i>
                         <h6 class="fw-semibold">No job listings found</h6>
                         <p class="text-muted mb-0">
@@ -338,33 +336,28 @@ document.addEventListener('DOMContentLoaded', function () {
         jobsTableBody.innerHTML = filteredJobs.map(job => `
 
             <tr>
-
                 <td>
-                    <span class="fw-semibold">
-                        ${escapeHtml(job.title)}
-                    </span>
+                    <span class="fw-semibold">${escapeHtml(job.title)}</span>
                 </td>
 
-                <td class="text-muted">
-                    ${escapeHtml(job.department_name || '-')}
+                <td class="text-muted">${escapeHtml(job.department_name || '-')}
                 </td>
 
-                <td class="text-muted">
-                    ${escapeHtml(job.employment_type || '-')}
+                <td class="text-muted">${escapeHtml(job.employment_type || '-')}
                 </td>
 
+                <td class="text-muted">${escapeHtml(job.closing_date || '-')}
+                </td>
                 <td>
                     ${getStatusBadge(job.status)}
                 </td>
 
                 <td>
-                    <span class="fw-semibold">
-                        ${Number(job.applicants_count || 0)}
-                    </span>
+                    <span class="fw-semibold">${Number(job.applicants_count || 0)}</span>
                 </td>
 
                 <td class="text-end text-nowrap">
-
+                    
                     <a href="${JOB_FORM_URL}?id=${encodeURIComponent(job.id)}"
                        class="btn btn-sm btn-outline-primary"
                        title="Edit Job">
@@ -376,9 +369,7 @@ document.addEventListener('DOMContentLoaded', function () {
                        title="View Applications">
                         <i class="fa-solid fa-eye"></i>
                     </a>
-
                 </td>
-
             </tr>
 
         `).join('');
@@ -409,7 +400,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
         input.addEventListener('change', function () {
             selectedStatus = this.value;
-
             renderJobs();
 
         });

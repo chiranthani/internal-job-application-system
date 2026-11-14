@@ -19,13 +19,7 @@ try {
         throw new RuntimeException("Database connection is not available.");
     }
 
-    $request = json_decode(file_get_contents("php://input"), true);
-
-    if (!is_array($request)) {
-        apiError("Invalid request data.", 400);
-    }
-
-    $id = trim($request["id"] ?? "");
+    $id = filter_input(INPUT_GET, "id", FILTER_VALIDATE_INT);
     
     $stmt = $pdo->prepare("SELECT * FROM jobs WHERE id = :id");
 

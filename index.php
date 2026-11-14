@@ -46,13 +46,12 @@ if (isset($_SESSION['employee'])) {
                 <div class="card login-card bg-white shadow-none">
                     <div class="card-body p-3 p-md-3">
                         <div class="text-center mb-4">
-                            <div class="mb-3">
                                 <img
                                     src="<?php echo BaseConfig::$BASE_URL; ?>assets/images/logo.png"
                                     alt="Company Logo"
                                     class="img-fluid"
                                     style="max-height: 80px;">
-                            </div>
+                        
                             <h1 class="company-name mb-2">
                                 <?php echo AppConstants::APP_NAME; ?>
                             </h1>
