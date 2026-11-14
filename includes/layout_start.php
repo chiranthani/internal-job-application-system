@@ -21,5 +21,5 @@ require_once __DIR__ . '/../config/roleBasedMenus.php';
     <link rel="shortcut icon" href="<?php echo BaseConfig::$BASE_URL; ?>assets/images/logo.png">
     <link rel="stylesheet" href="<?php echo BaseConfig::$BASE_URL; ?>assets/css/bootstrap.css">
     <link rel="stylesheet" href="<?php echo BaseConfig::$BASE_URL; ?>assets/css/bootstrap.min.css">
-    <link rel="stylesheet" href="<?php echo BaseConfig::$BASE_URL; ?>assets/css/applications.css">
+    <link rel="stylesheet" href="<?php echo BaseConfig::$BASE_URL; ?>assets/css/main.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
