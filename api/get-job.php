@@ -20,7 +20,9 @@ try {
 
     $id = filter_input(INPUT_GET, "id", FILTER_VALIDATE_INT);
     
-    $stmt = $pdo->prepare("SELECT * FROM jobs WHERE id = :id");
+    $stmt = $pdo->prepare("SELECT jobs.*, departments.location FROM jobs 
+    INNER JOIN departments ON departments.id=jobs.department_id 
+    WHERE jobs.id = :id");
 
     $stmt->execute(["id" => $id]);
 

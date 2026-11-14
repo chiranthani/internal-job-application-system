@@ -1,4 +1,3 @@
-
 <?php
 
 header("Content-Type: application/json; charset=UTF-8");
@@ -19,7 +18,7 @@ try {
         throw new RuntimeException("Database connection is not available.");
     }
     
-    $stmt = $pdo->prepare("SELECT id,name FROM departments WHERE status = :status ORDER BY name ASC");
+    $stmt = $pdo->prepare("SELECT * FROM departments WHERE status = :status ORDER BY name ASC");
 
     $stmt->execute(["status" => AppConstants::ACTIVE_STATUS]);
 

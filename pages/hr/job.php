@@ -75,11 +75,9 @@ $isEdit = $jobId !== null && $jobId !== false && $jobId > 0;
                                     id="location"
                                     name="location"
                                     placeholder="Automatically loaded from department"
+                                    value=""
                                     readonly
                                 >
-                                <div class="form-text">
-                                    Automatically populated based on the selected department.
-                                </div>
                             </div>
                         </div>
 
@@ -178,10 +176,6 @@ $isEdit = $jobId !== null && $jobId !== false && $jobId > 0;
                             <div class="invalid-feedback">
                                 Please select a valid application deadline.
                             </div>
-
-                            <div class="form-text">
-                                Applicants cannot submit applications after this date.
-                            </div>
                         </div>
 
                         <button
@@ -218,7 +212,7 @@ $isEdit = $jobId !== null && $jobId !== false && $jobId > 0;
 
 <script>
 
-const BASE_URL = document.querySelector('meta[name="base-url"]')?.content || '<?= BaseConfig::$BASE_URL; ?>';
+const BASE_URL = '<?= BaseConfig::$BASE_URL; ?>';
 const JOB_STATUS = {
     DRAFT: <?php echo json_encode(AppConstants::JOB_STATUS_DRAFT); ?>,
     PUBLISHED: <?php echo json_encode(AppConstants::JOB_STATUS_PUBLISHED); ?>
@@ -290,25 +284,26 @@ async function fetchApi(url, options = {}) {
 
 
 async function loadDepartments(selectedDepartment = '') {
-    departmentSelect.innerHTML ='<option value="">Loading departments...</option>';
 
+    departmentSelect.innerHTML = '<option value="">Loading departments...</option>';
     departmentSelect.disabled = true;
+
     try {
 
         const data = await fetchApi(API.departments);
 
-        departmentSelect.innerHTML ='<option value="">Select department</option>';
+        departmentSelect.innerHTML = '<option value="">Select department</option>';
 
         (data.departments || []).forEach(department => {
 
             const option = document.createElement('option');
             option.value = department.id;
             option.textContent = department.name;
-
             option.dataset.location = department.location || '';
 
             if (String(department.id) === String(selectedDepartment)) {
                 option.selected = true;
+                locationInput.value = option.dataset.location;
             }
 
             departmentSelect.appendChild(option);
@@ -316,30 +311,21 @@ async function loadDepartments(selectedDepartment = '') {
 
         departmentSelect.disabled = false;
 
-        updateDepartmentLocation();
-
     } catch (error) {
 
-        departmentSelect.innerHTML ='<option value="">Unable to load departments</option>';
+        departmentSelect.innerHTML = '<option value="">Unable to load departments</option>';
         departmentSelect.disabled = true;
         locationInput.value = '';
         showMessage(error.message);
     }
 }
 
-
-function updateDepartmentLocation() {
-
-    const selectedOption =
-        departmentSelect.options[departmentSelect.selectedIndex];
-
-    locationInput.value = selectedOption?.dataset.location || '';
-}
-
-
+// Update location when department changes
 departmentSelect.addEventListener('change', function () {
-    updateDepartmentLocation();
-    departmentSelect.classList.remove('is-invalid');
+
+    const selectedOption = this.options[this.selectedIndex];
+
+    locationInput.value = selectedOption.dataset.location || '';
 
 });
 
@@ -349,9 +335,7 @@ async function loadJob() {
     if (!JOB_ID) return;
     try {
 
-        const data = await fetchApi(
-            API.getJob + '?id=' + encodeURIComponent(JOB_ID)
-        );
+        const data = await fetchApi(API.getJob + '?id=' + encodeURIComponent(JOB_ID));
 
         const job = data.job;
 
