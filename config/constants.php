@@ -28,7 +28,7 @@ class AppConstants {
         'INTERVIEW'=> 'Interview',
         'REJECTED'=> 'Rejected',
         'OFFERED'=> 'Offer Made',
-        'OFFER_RJECTED'=> 'Offer Rejected',
+        'OFFER_REJECTED'=> 'Offer Rejected',
         'OFFER_ACCEPTED'=> 'Offer Accepted',
         'WITHDRAWN' => 'Withdrawn',
         'HIRED'=> 'Hired'
