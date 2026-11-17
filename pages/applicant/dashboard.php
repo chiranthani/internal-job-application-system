@@ -188,12 +188,10 @@ include '../../includes/header.php';
 <script>
     document.addEventListener('DOMContentLoaded', function() {
 
-        const BASE_URL = document.querySelector('meta[name="base-url"]')?.content ||
-            <?php echo json_encode(BaseConfig::$BASE_URL); ?>;
+        const BASE_URL = <?php echo json_encode(BaseConfig::$BASE_URL); ?>;
 
         const JOB_VACANCIES_API_URL = BASE_URL + 'api/job-vacancies.php';
         const JOB_DETAILS_URL = BASE_URL + 'pages/applicant/job-details.php';
-        const APPLY_JOB_URL = BASE_URL + 'pages/applicant/apply-job.php';
 
         const jobList = document.getElementById('jobList');
         const searchInput = document.getElementById('searchInput');
@@ -340,7 +338,6 @@ include '../../includes/header.php';
                 meta.className = 'job-meta';
 
                 const department = job.department || 'General';
-
                 meta.textContent = department + ' • ' + (job.location || 'Sri Lanka');
 
                 const badges = document.createElement('div');
@@ -348,13 +345,7 @@ include '../../includes/header.php';
                 addBadge(badges, job.employment_type || 'Full-time');
 
                 if (job.application_status) {
-
-                    addBadge(
-                        badges,
-                        job.application_status,
-                        true
-                    );
-
+                    addBadge(badges,job.application_status,true);
                 }
 
                 details.appendChild(title);
@@ -373,31 +364,23 @@ include '../../includes/header.php';
                     'btn btn-sm btn-primary';
 
                 if (job.application_status) {
-
                     actionButton.textContent = 'View';
-                    actionButton.href = JOB_DETAILS_URL + '?job=' +
-                        encodeURIComponent(job.id);
-
                 } else {
-
                     actionButton.textContent = 'Apply';
-                    actionButton.href = APPLY_JOB_URL + '?job=' +
-                        encodeURIComponent(job.id);
-
                 }
+
+                actionButton.href = JOB_DETAILS_URL + '?id=' +encodeURIComponent(job.id);
 
                 const date = document.createElement('div');
                 date.className = 'job-date';
 
                 if (job.application_status) {
 
-                    date.textContent = 'Applied: ' +
-                        (job.applied_at || '');
+                    date.textContent = 'Applied: ' + (job.applied_at || '');
 
                 } else {
 
-                    date.textContent = 'Closing Date: ' +
-                        (job.closing_date || 'Not specified');
+                    date.textContent = 'Closing Date: ' + (job.closing_date || 'Not specified');
 
                 }
 
