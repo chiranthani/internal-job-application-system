@@ -101,7 +101,7 @@ $profileInitial = strtoupper(mb_substr(trim($username), 0, 1));
 
                             <div class="border-top text-center py-2">
                                 <a
-                                    href="<?php echo BaseConfig::$BASE_URL; ?>notifications.php"
+                                    href="<?php echo BaseConfig::$BASE_URL; ?>pages/notifications.php"
                                     class="text-decoration-none small fw-semibold"
                                 >
                                     View all notifications
