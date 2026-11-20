@@ -139,13 +139,24 @@ try {
     // Update existing job
     if ($id !== null) {
 
-        $checkStmt = $pdo->prepare("SELECT id FROM jobs WHERE id = :id LIMIT 1");
+        $checkStmt = $pdo->prepare("SELECT id,status FROM jobs WHERE id = :id LIMIT 1");
 
         $checkStmt->execute(["id" => $id]);
+        $jobData = $checkStmt->fetch(PDO::FETCH_ASSOC);
 
-        if (!$checkStmt->fetch(PDO::FETCH_ASSOC)) {
+        if (!$jobData) {
             apiError("Job vacancy not found.", 404);
         }
+
+        // if job is published && application available, cannot be updated to draft
+        $applicationsStmt = $pdo->prepare("SELECT COUNT(*) as application_count FROM applications WHERE job_id = :job_id");
+        $applicationsStmt->execute(["job_id" => $id]);
+        $applicationData = $applicationsStmt->fetch(PDO::FETCH_ASSOC);
+
+        if ($jobData && $jobData['status'] === AppConstants::JOB_STATUS_PUBLISHED && $applicationData['application_count'] > 0 && $status === AppConstants::JOB_STATUS_DRAFT) {
+            apiError("Published jobs with applications cannot be reverted to draft.", 400);
+        }
+
 
         $stmt = $pdo->prepare("
             UPDATE jobs

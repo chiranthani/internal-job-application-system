@@ -49,7 +49,7 @@ try {
 
     // if published, cannot delete
     if ($job["status"] === AppConstants::JOB_STATUS_PUBLISHED) {
-        apiError("Published jobs cannot be deleted.", 400);
+        apiError("Published jobs cannot be deleted. Job already published.", 400);
     }
  
     $stmt = $pdo->prepare(
