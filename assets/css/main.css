@@ -1,0 +1,413 @@
+.profile-avatar-navbar {
+    width: 32px;
+    height: 32px;
+    background: #eaf0f8;
+    color: #193752;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.overview-content {
+    padding: 30px 38px;
+}
+
+.back-link {
+    color: #61778f;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.back-link:hover {
+    color: #0d6efd;
+}
+
+.overview-card {
+    background: #fff;
+    border: 1px solid #dce4ed;
+    border-radius: 15px;
+    padding: 30px;
+    height: 100%;
+}
+
+/* Applicant Profile */
+.profile-card {
+    text-align: center;
+}
+
+.profile-avatar {
+    width: 82px;
+    height: 82px;
+    background: #eaf0f8;
+    color: #193752;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 25px;
+    font-weight: 600;
+    margin: 0 auto 18px;
+}
+
+.applicant-name {
+    font-size: 21px;
+    font-weight: 600;
+    color: #193752;
+    margin-bottom: 12px;
+}
+
+.stage-badge {
+    display: inline-block;
+    background: #e9f0fa;
+    color: #174a78;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 7px 12px;
+    border-radius: 5px;
+}
+
+.profile-divider {
+    border-top: 1px solid #dce4ed;
+    margin: 27px 0;
+}
+
+.profile-info {
+    text-align: left;
+}
+
+.info-item {
+    margin-bottom: 20px;
+}
+
+.info-label {
+    display: block;
+    font-size: 12px;
+    color: #71859b;
+    margin-bottom: 5px;
+    text-transform: uppercase;
+}
+
+.info-value {
+    font-size: 16px;
+    color: #193752;
+    overflow-wrap: anywhere;
+}
+
+/* Document Section */
+.document-card {
+    background: #f7f9fc;
+    border: 1px solid #dce4ed;
+    border-radius: 11px;
+    padding: 28px;
+}
+
+.document-heading {
+    font-size: 20px;
+    font-weight: 600;
+    color: #193752;
+    margin-bottom: 3px;
+}
+
+.department-text {
+    font-size: 14px;
+    color: #71859b;
+}
+
+.resume-file {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #fff;
+    border: 1px solid #dce4ed;
+    border-radius: 9px;
+    padding: 17px 20px;
+    margin: 22px 0;
+    gap: 10px;
+}
+
+.resume-file-info {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    color: #193752;
+    font-size: 15px;
+    overflow-wrap: anywhere;
+}
+
+.resume-file-info i {
+    font-size: 21px;
+}
+
+.download-link {
+    color: #193752;
+    font-size: 18px;
+    text-decoration: none;
+    flex-shrink: 0;
+}
+
+.cover-note-label {
+    color: #71859b;
+    font-size: 13px;
+    margin-bottom: 10px;
+}
+
+.cover-note {
+    font-size: 15px;
+    line-height: 1.7;
+    color: #71859b;
+    margin-bottom: 0;
+}
+
+/* Tabs */
+.nav-tabs {
+    border-bottom: 1px solid #dce4ed;
+    margin-bottom: 24px;
+    gap: 25px;
+}
+
+.nav-tabs .nav-link {
+    color: #71859b;
+    border: none;
+    border-radius: 0;
+    padding: 0 0 17px;
+    font-size: 15px;
+}
+
+.nav-tabs .nav-link.active {
+    color: #193752;
+    font-weight: 600;
+    border: none;
+    border-bottom: 2px solid #193752;
+    background: transparent;
+}
+
+/* Stage History */
+.history-item {
+    border-left: 2px solid #dce4ed;
+    padding: 0 0 25px 22px;
+    position: relative;
+}
+
+.history-item::before {
+    content: '';
+    width: 11px;
+    height: 11px;
+    background: #0d6efd;
+    border-radius: 50%;
+    position: absolute;
+    left: -7px;
+    top: 3px;
+}
+
+.history-item:last-child {
+    border-left-color: transparent;
+}
+
+.history-stage {
+    font-size: 15px;
+    font-weight: 600;
+    color: #193752;
+    margin-bottom: 5px;
+}
+
+.history-date {
+    font-size: 12px;
+    color: #8b9bad;
+    margin-bottom: 5px;
+}
+
+.history-remark {
+    font-size: 13px;
+    color: #71859b;
+    margin-bottom: 0;
+}
+
+/* Buttons */
+.btn-reject {
+    background: #fff;
+    border: 1px solid #dce4ed;
+    color: #193752;
+    padding: 11px 23px;
+    border-radius: 8px;
+}
+
+.btn-reject:hover {
+    background: #fff0f0;
+    border-color: #dc3545;
+    color: #dc3545;
+}
+
+.btn-change-stage {
+    background: #0866e8;
+    border: 1px solid #0866e8;
+    color: #fff;
+    padding: 11px 23px;
+    border-radius: 8px;
+}
+
+.btn-change-stage:hover {
+    background: #0756c5;
+    color: #fff;
+}
+
+@media (max-width: 767px) {
+    .overview-content {
+        padding: 20px 15px;
+    }
+
+    .overview-card {
+        padding: 20px;
+    }
+
+    .document-card {
+        padding: 18px;
+    }
+
+    .applicant-name {
+        font-size: 19px;
+    }
+
+    .action-buttons {
+        width: 100%;
+    }
+
+    .action-buttons button {
+        flex: 1;
+    }
+}
+
+
+.pipeline-wrapper {
+    overflow-x: auto;
+    padding-bottom: 10px;
+}
+
+.pipeline-board {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(180px, 1fr));
+    gap: 16px;
+    min-width: 1150px;
+}
+
+.pipeline-column {
+    background: #e7edf4;
+    border: 1px solid #dfe6ee;
+    border-radius: 13px;
+    padding: 15px;
+    min-height: 470px;
+}
+
+.column-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #d6dfe9;
+    padding-bottom: 12px;
+    margin-bottom: 14px;
+}
+
+.column-header h6 {
+    font-size: 13px;
+    font-weight: 600;
+    margin: 0;
+    color: #193752;
+}
+
+.column-count {
+    background: #f4f7fa;
+    color: #71859b;
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.applicant-card {
+    background: #fff;
+    border: 1px solid #e3e9f0;
+    border-radius: 9px;
+    padding: 13px;
+    margin-bottom: 12px;
+}
+
+.applicant-card h6 {
+    font-size: 13px;
+    font-weight: 600;
+    color: #193752;
+    margin-bottom: 5px;
+}
+
+.applicant-card .email {
+    font-size: 11px;
+    color: #71859b;
+    margin-bottom: 10px;
+    overflow-wrap: anywhere;
+}
+
+.applicant-divider {
+    border-top: 1px solid #e4eaf1;
+    margin: 10px 0;
+}
+
+.applicant-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 5px;
+}
+
+.applied-date {
+    font-size: 11px;
+    color: #9aaabd;
+}
+
+.details-link {
+    color: #193752;
+    text-decoration: none;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.details-link:hover {
+    color: #0d6efd;
+}
+
+.status-label {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 5px 9px;
+    border-radius: 5px;
+    margin-bottom: 9px;
+}
+
+.status-interview {
+    color: #174a78;
+    background: #e8f0fa;
+}
+
+.status-offer {
+    color: #a76a08;
+    background: #fff3dd;
+}
+
+.empty-message {
+    color: #a4b1c0;
+    font-size: 12px;
+    text-align: center;
+    padding-top: 45px;
+}
+
+.job-select {
+    min-width: 280px;
+    font-size: 13px;
+}
+
+@media (max-width: 768px) {
+    .job-select {
+        width: 100%;
+    }
+}

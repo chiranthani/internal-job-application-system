@@ -1,0 +1,366 @@
+<?php
+
+require_once __DIR__ . '/../../config/baseConfig.php';
+
+include '../../includes/layout_start.php';
+require '../../permission-check.php';
+include '../../includes/header.php';
+?>
+
+<main class="container-fluid px-3 px-md-4 py-4">
+
+    <!-- Heading -->
+    <h3 class="fw-semibold mb-1">My Applications</h3>
+    <p class="text-secondary mb-4">Keep track of your applications and next steps.</p>
+
+    <div id="pageMessage" class="alert d-none" role="alert"></div>
+
+    <!-- Stat cards -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-6 col-lg-3">
+            <div class="card dashboard-stat-card h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <span class="stat-label small text-uppercase text-secondary">Total Applications</span>
+                        <i class="fa-regular fa-file stat-icon text-secondary"></i>
+                    </div>
+                    <p class="stat-value fs-2 fw-semibold mb-0 mt-2" id="statTotal">-</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="card dashboard-stat-card h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <span class="stat-label small text-uppercase text-secondary">Pending Review</span>
+                        <i class="fa-regular fa-calendar stat-icon text-secondary"></i>
+                    </div>
+                    <p class="stat-value fs-2 fw-semibold mb-0 mt-2" id="statPending">-</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="card dashboard-stat-card h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <span class="stat-label small text-uppercase text-secondary">Interviews Scheduled</span>
+                        <i class="fa-regular fa-calendar stat-icon text-secondary"></i>
+                    </div>
+                    <p class="stat-value fs-2 fw-semibold mb-0 mt-2" id="statInterviews">-</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="card dashboard-stat-card h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <span class="stat-label small text-uppercase text-secondary">Offers Pending</span>
+                        <i class="fa-regular fa-clipboard stat-icon text-secondary"></i>
+                    </div>
+                    <p class="stat-value fs-2 fw-semibold mb-0 mt-2" id="statOffers">-</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3">
+        <h5 class="fw-semibold mb-0">List of Application</h5>
+        <input type="search" class="form-control" style="max-width: 260px;" id="searchInput"
+            placeholder="Search application..." aria-label="Search applications">
+    </div>
+
+    <div id="applicationList" aria-live="polite">
+        <div class="text-center text-secondary py-5">
+            <div class="spinner-border spinner-border-sm me-2" role="status"></div>
+            Loading your applications...
+        </div>
+    </div>
+
+</main>
+
+<!-- modal -->
+<div class="modal fade" id="respondModal" tabindex="-1" aria-labelledby="respondTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content" id="respondForm" novalidate>
+
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-semibold" id="respondTitle">Respond to Job Offer</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body">
+                <p class="small text-secondary pb-3 border-bottom">
+                    Position : Engineer
+                </p>
+
+                <input type="radio" class="btn-check" name="response" id="respAccept" value="accepted" autocomplete="off">
+                <label class="btn btn-outline-primary text-start w-100 p-3 mb-2" for="respAccept">
+                    <strong class="d-block">Accept the offer</strong>
+                    <span class="d-block small">HR will be told you want the role.</span>
+                </label>
+
+                <input type="radio" class="btn-check" name="response" id="respDecline" value="declined" autocomplete="off">
+                <label class="btn btn-outline-secondary text-start w-100 p-3 mb-2" for="respDecline">
+                    <strong class="d-block">Decline the offer</strong>
+                    <span class="d-block small">HR will close this application.</span>
+                </label>
+
+
+            </div>
+
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="submit" class="btn btn-primary" id="respondSubmit">
+    
+                    Submit
+                </button>
+            </div>
+
+        </form>
+    </div>
+</div>
+<script>
+    const BASE_URL = <?php echo json_encode(BaseConfig::$BASE_URL); ?>;
+    const LIST_API = BASE_URL + 'api/my-applications.php';
+
+    document.addEventListener('DOMContentLoaded', function() {
+
+        let applications = [];
+        let respondingId = null;
+        let messageTimer;
+        let searchTimer;
+
+        const listEl = document.getElementById('applicationList');
+        const messageEl = document.getElementById('pageMessage');
+        const searchInput = document.getElementById('searchInput');
+        const respondModal = bootstrap.Modal.getOrCreateInstance(document.getElementById('respondModal'));
+
+        function elementDisplay(tag, className, text) {
+            const node = document.createElement(tag);
+            if (className) node.className = className;
+            if (text !== undefined) node.textContent = text;
+            return node;
+        }
+
+        function formatDate(value) {
+            const date = new Date(String(value).replace(' ', 'T'));
+            return isNaN(date) ?
+                String(value ?? '-') :
+                date.toLocaleDateString('en-US', {
+                    month: 'short',
+                    day: 'numeric',
+                    year: 'numeric'
+                });
+        }
+
+        function showMessage(text, type = 'danger') {
+            clearTimeout(messageTimer);
+            messageEl.className = 'alert alert-' + type;
+            messageEl.textContent = text;
+
+            messageTimer = setTimeout(function() {
+                messageEl.classList.add('d-none');
+            }, 5000);
+        }
+
+        const BADGE_CLASSES = {
+            <?php echo json_encode(AppConstants::APPLICATION_STATUS['APPLIED']); ?>: 'stage-badge',
+            <?php echo json_encode(AppConstants::APPLICATION_STATUS['IN_REVIEW']); ?>: 'stage-badge',
+            <?php echo json_encode(AppConstants::APPLICATION_STATUS['WITHDRAWN']); ?>: 'stage-badge',
+            <?php echo json_encode(AppConstants::APPLICATION_STATUS['INTERVIEW']); ?>: 'status-label status-interview mb-0',
+            <?php echo json_encode(AppConstants::APPLICATION_STATUS['OFFERED']); ?>: 'badge bg-success-subtle text-success',
+            <?php echo json_encode(AppConstants::APPLICATION_STATUS['HIRED']); ?>: 'badge text-bg-success',
+            <?php echo json_encode(AppConstants::APPLICATION_STATUS['REJECTED']); ?>: 'badge bg-danger-subtle text-danger',
+            <?php echo json_encode(AppConstants::APPLICATION_STATUS['OFFER_REJECTED']); ?>: 'badge bg-success-subtle text-success',
+            <?php echo json_encode(AppConstants::APPLICATION_STATUS['OFFER_ACCEPTED']); ?>: 'badge bg-secondary-subtle text-secondary'
+        };
+
+
+        function statusBadge(stage, label) {
+
+            const badgeClass = BADGE_CLASSES[stage] || 'stage-badge';
+            const badgeText = stage === <?php echo json_encode(AppConstants::APPLICATION_STATUS['OFFERED']); ?> ?
+                'Pending Respond' :
+                label;
+
+            return elementDisplay(
+                'span',
+                badgeClass + ' text-uppercase',
+                badgeText
+            );
+        }
+
+
+        function renderStats(stats) {
+            document.getElementById('statTotal').textContent = stats.total;
+            document.getElementById('statPending').textContent = stats.pending_review;
+            document.getElementById('statInterviews').textContent = stats.interviews_scheduled;
+            document.getElementById('statOffers').textContent = stats.offers_pending;
+        }
+
+
+        function buildCard(app) {
+
+            const isOffered = app.stage === <?php echo json_encode(AppConstants::APPLICATION_STATUS['OFFERED']); ?>;
+
+            const respondButton = isOffered ?
+                `<button type="button" class="btn btn-outline-secondary btn-sm"
+                        onclick="openRespond(${app.id})">
+                        Respond
+                </button>` :
+                '';
+
+
+            const badge = statusBadge(app.stage, app.stage_label, app.offer_response);
+
+            // create application history
+            let historyHTML = '';
+
+            if (app.history && app.history.length > 0) {
+                app.history.forEach(function(h) {
+
+                    historyHTML += `
+                        <div class="history-item">
+                            <div class="history-stage">${h.stage_label}</div>
+                            <div class="history-date">
+                                ${formatDate(h.changed_at)}, by ${h.changed_by}
+                            </div>
+                            ${h.remark ? `<p class="history-remark">${h.remark}</p>` : ''}
+                        </div>
+                    `;
+                });
+
+            } else {
+                historyHTML = '<p class="text-secondary small mb-0">No history available.</p>';
+            }
+
+            // return the application card
+            return `
+                <div class="card rounded-4 mb-3">
+                    <div class="card-body p-4">
+
+                        <div class="d-flex flex-column flex-md-row
+                                    justify-content-between align-items-md-center gap-3">
+
+                            <div>
+                                <h6 class="fw-semibold mb-1">${app.job_title}</h6>
+
+                                <div class="small text-secondary mb-2">
+                                    Applied on ${formatDate(app.applied_at)}
+                                </div>
+
+                                <span class="badge bg-primary-subtle text-primary-emphasis">
+                                    ${app.employment_type || '-'}
+                                </span>
+                            </div>
+
+                            <div class="d-flex align-items-center gap-3 flex-wrap">
+                                ${badge.outerHTML}
+
+                                ${respondButton}
+
+                                <button type="button"
+                                        class="btn btn-outline-secondary btn-sm"
+                                        data-bs-toggle="collapse"
+                                        data-bs-target="#details-${app.id}">
+                                    View Details
+                                </button>
+                            </div>
+
+                        </div>
+
+                        <div class="collapse mt-3 pt-3 border-top" id="details-${app.id}">
+                            ${historyHTML}
+                        </div>
+
+                    </div>
+                </div>
+            `;
+        }
+
+
+        function renderList() {
+
+            const query = searchInput.value.trim().toLowerCase();
+            const shown = applications.filter(function(app) {
+                return !query || app.job_title.toLowerCase().includes(query);
+            });
+
+            listEl.replaceChildren();
+
+            if (shown.length === 0) {
+                const empty = elementDisplay('div', 'text-center text-secondary py-5');
+                empty.appendChild(elementDisplay('i', 'fa-regular fa-folder-open fs-2 mb-2 d-block'));
+                empty.appendChild(document.createTextNode(
+                    query ? 'No applications match your search.' : 'You have not applied for any job yet.'));
+                listEl.appendChild(empty);
+                return;
+            }
+
+            shown.forEach(function(app) {
+                listEl.innerHTML += buildCard(app);
+            });
+        }
+
+        searchInput.addEventListener('input', function() {
+            clearTimeout(searchTimer);
+            searchTimer = setTimeout(renderList, 200);
+        });
+
+        async function loadApplications() {
+
+            try {
+
+                const response = await fetch(LIST_API, {
+                    method: 'GET',
+                    credentials: 'same-origin',
+                    headers: {
+                        'Accept': 'application/json'
+                    }
+                });
+
+                const result = await response.json();
+
+                if (!response.ok || !result.success) {
+                    throw new Error(result.message || 'Unable to load your applications.');
+                }
+
+                applications = result.data.applications || [];
+                renderStats(result.data.stats);
+                renderList();
+
+            } catch (error) {
+
+                console.error('My applications error:', error);
+
+                listEl.replaceChildren();
+                const box = elementDisplay('div', 'text-center text-danger py-5');
+                box.appendChild(elementDisplay('p', 'mb-2',
+                    error.name === 'TypeError' ? 'Cannot reach the server. Try again.' : error.message));
+                listEl.appendChild(box);
+            }
+        }
+
+        function openRespond(applicationId) {
+
+            const app = applications.find(function(item) {
+                return item.id == applicationId;
+            });
+
+            if (!app) return;
+
+            respondingId = app.id;
+        
+            respondModal.show();
+        }
+        window.openRespond = openRespond;
+
+        loadApplications();
+    });
+</script>
+<?php include '../../includes/layout_end.php'; ?>
