@@ -34,7 +34,7 @@ include '../../includes/header.php';
                     </div>
 
                     <p class="small text-uppercase text-secondary mt-4 mb-2">Description</p>
-                    <p class="text-secondary" id="jobDescription" style="max-width: 70ch;">Loading...</p>
+                    <p class="text-secondary" id="jobDescription">Loading...</p>
                     
                 </div>
             </div>
