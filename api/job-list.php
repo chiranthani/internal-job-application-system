@@ -17,9 +17,12 @@ try {
         throw new RuntimeException("Database connection is not available.");
     }
 
-    $stmt = $pdo->prepare("SELECT jobs.*,departments.name AS department_name FROM jobs 
+    $stmt = $pdo->prepare("SELECT jobs.*,departments.name AS department_name, COUNT(applications.id) AS applicants_count 
+    FROM jobs 
     INNER JOIN departments ON departments.id=jobs.department_id 
+    LEFT JOIN applications ON applications.job_id=jobs.id
     WHERE jobs.deleted_at IS NULL
+    GROUP BY jobs.id
     ORDER BY id DESC
     ");
 

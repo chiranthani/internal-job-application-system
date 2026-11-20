@@ -47,19 +47,24 @@ try {
             email,
             password,
             first_name,
-            employee_type
+            employee_type,
+            status
         FROM employees
-        WHERE email = :email
+        WHERE email = :email AND status = :status
         LIMIT 1
     ");
 
     $stmt->execute([
-        "email" => $email
+        "email" => $email,
+        "status" => AppConstants::ACTIVE_STATUS
     ]);
 
     $employee = $stmt->fetch(PDO::FETCH_ASSOC);
 
 
+    if (!$employee || $employee["status"] !== AppConstants::ACTIVE_STATUS) {
+        apiError("Your account is not active. Please contact your administrator.", 401);
+    }
     if (!$employee || !password_verify($password, $employee["password"])) {
         apiError("Invalid email or password.", 401);
     }
