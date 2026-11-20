@@ -23,7 +23,7 @@ try {
     LEFT JOIN applications ON applications.job_id=jobs.id
     WHERE jobs.deleted_at IS NULL
     GROUP BY jobs.id
-    ORDER BY id DESC
+    ORDER BY created_at DESC
     ");
 
     $stmt->execute();
