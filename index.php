@@ -214,7 +214,7 @@ if (isset($_SESSION['employee'])) {
 
             try {
                 const response = await fetch(
-                    '<?php echo BaseConfig::$BASE_URL; ?>api/login.php', {
+                    '<?php echo BaseConfig::$BASE_URL; ?>backend/login.php', {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json',

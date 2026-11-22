@@ -126,7 +126,7 @@ include '../../includes/header.php';
 </div>
 <script>
     const BASE_URL = <?php echo json_encode(BaseConfig::$BASE_URL); ?>;
-    const LIST_API = BASE_URL + 'api/my-applications.php';
+    const LIST_API = BASE_URL + 'backend/my-applications.php';
 
     document.addEventListener('DOMContentLoaded', function() {
 

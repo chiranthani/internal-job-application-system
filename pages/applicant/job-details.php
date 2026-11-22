@@ -134,8 +134,8 @@ include '../../includes/header.php';
 document.addEventListener('DOMContentLoaded', function () {
 
     const BASE_URL = <?php echo json_encode(BaseConfig::$BASE_URL); ?>;
-    const JOB_API = BASE_URL + 'api/get-job.php';  
-    const APPLY_API = BASE_URL + 'api/apply.php';
+    const JOB_API = BASE_URL + 'backend/get-job.php';  
+    const APPLY_API = BASE_URL + 'backend/apply.php';
     const MY_APPLICATIONS_URL = BASE_URL + 'pages/applicant/my-applications.php';
     const MAX_FILE_SIZE = 5 * 1024 * 1024;
 
