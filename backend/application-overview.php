@@ -32,10 +32,13 @@ try {
             e.first_name,
             e.last_name,
             e.email,
+            p.position_name AS current_position,
             j.title AS job_title,
-            d.name AS department_name
+            d.name AS department_name,
+            a.job_id
         FROM applications a
         INNER JOIN employees e ON e.id = a.applicant_id
+        INNER JOIN positions p ON p.id = e.current_position
         INNER JOIN jobs j ON j.id = a.job_id
         INNER JOIN departments d ON d.id = j.department_id
         WHERE a.id = :application_id
@@ -57,7 +60,7 @@ try {
         FROM stage_history sh
         LEFT JOIN employees e ON e.id = sh.changed_by
         WHERE sh.application_id = :application_id
-        ORDER BY sh.created_at DESC, sh.id DESC
+        ORDER BY sh.changed_at DESC, sh.id DESC
     ");
 
     $historyStmt->execute([':application_id' => $applicationId]);
