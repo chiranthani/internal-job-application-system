@@ -40,4 +40,32 @@ class AppConstants {
     ];
   
 
+    // Application stage transitions
+    const APPLICATION_STAGE_TRANSITIONS = [
+
+        'APPLIED' => [
+            'IN_REVIEW',
+            'REJECTED'
+        ],
+        'IN_REVIEW' => [
+            'INTERVIEW',
+            'REJECTED'
+        ],
+        'INTERVIEW' => [
+            'OFFERED',
+            'REJECTED'
+        ],
+        'OFFERED' => [
+            'OFFER_ACCEPTED',
+            'OFFER_REJECTED'
+        ],
+        'OFFER_ACCEPTED' => [
+            'HIRED'
+        ],
+        'OFFER_REJECTED' => [],
+        'HIRED' => [],
+        'REJECTED' => [],
+        'WITHDRAWN' => []
+
+    ];
 }
