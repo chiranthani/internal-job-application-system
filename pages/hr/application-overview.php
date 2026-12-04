@@ -192,24 +192,18 @@ include '../../includes/header.php';
 <!-- Change Stage Modal -->
 
 <div class="modal fade" id="changeStageModal" tabindex="-1">
-
     <div class="modal-dialog modal-dialog-centered">
-
         <div class="modal-content">
-
             <div class="modal-header">
-
                 <h5 class="modal-title">Change Application Stage</h5>
 
                 <button type="button"
                     class="btn-close"
                     data-bs-dismiss="modal">
                 </button>
-
             </div>
 
             <div class="modal-body">
-
                 <p class="text-secondary small" id="changeStageDescription">
                     Select the next stage for this application.
                 </p>
@@ -217,34 +211,34 @@ include '../../includes/header.php';
                 <div id="stageError" class="alert alert-danger d-none"></div>
 
                 <div class="mb-3">
-
-                    <label for="newStage" class="form-label">
-                        Application Stage
-                    </label>
-
+                    <label for="newStage" class="form-label"> Application Stage </label>
                     <select class="form-select" id="newStage">
-                        <option value="">Select application stage</option>
+                        <option value="" disabled>Select application stage</option>
+                       <?php foreach (AppConstants::APPLICATION_STATUS as $key => $value): ?>
+                           <option value="<?= $key ?>" data-label="<?= $value ?>"><?= $value ?></option>
+                       <?php endforeach; ?>
                     </select>
-
+                </div>
+                <div class="mb-3 d-none" id="interviewDateTimeContainer">
+                    <label for="interviewDateTime" class="form-label">
+                        Interview Date & Time <span class="text-danger">*</span>
+                    </label>
+                    <input
+                        type="datetime-local"
+                        class="form-control"
+                        id="interviewDateTime"
+                    >
                 </div>
 
                 <div class="mb-3">
-
-                    <label for="stageRemark" class="form-label">
-                        Remark
-                    </label>
-
+                    <label for="stageRemark" class="form-label">Remark</label>
                     <textarea class="form-control"
                         id="stageRemark"
                         rows="3"
                         placeholder="Enter a remark (optional)"></textarea>
-
                 </div>
-
             </div>
-
             <div class="modal-footer">
-
                 <button type="button"
                     class="btn btn-light"
                     data-bs-dismiss="modal">
@@ -256,71 +250,50 @@ include '../../includes/header.php';
                     id="saveStageBtn">
                     Update Stage
                 </button>
-
             </div>
-
         </div>
-
     </div>
-
 </div>
 
 
 <!-- Reject Application Modal -->
 <div class="modal fade" id="rejectModal" tabindex="-1">
-
     <div class="modal-dialog modal-dialog-centered">
-
         <div class="modal-content">
-
             <div class="modal-header">
-
                 <h5 class="modal-title">Reject Application</h5>
-
                 <button type="button"
                     class="btn-close"
                     data-bs-dismiss="modal">
                 </button>
-
             </div>
-
             <div class="modal-body">
-
                 <p class="text-secondary" id="rejectDescription">
                     Are you sure you want to reject this application?
                 </p>
-
                 <div id="rejectError" class="alert alert-danger d-none"></div>
-
                 <div class="mb-3">
-
                     <label for="rejectionReason" class="form-label">
                         Rejection Reason
                     </label>
-
                     <textarea class="form-control"
                         id="rejectionReason"
                         rows="3"
                         placeholder="Enter rejection reason"></textarea>
-
                 </div>
-
             </div>
 
             <div class="modal-footer">
-
                 <button type="button"
                     class="btn btn-light"
                     data-bs-dismiss="modal">
                     Cancel
                 </button>
-
                 <button type="button"
                     class="btn btn-danger"
                     id="confirmRejectBtn">
                     Reject Application
                 </button>
-
             </div>
 
         </div>
@@ -337,12 +310,17 @@ include '../../includes/header.php';
 
     const APPLICATION_STATUS = <?= json_encode(AppConstants::APPLICATION_STATUS) ?>;
     const STAGE_TRANSITIONS = <?= json_encode(AppConstants::APPLICATION_STAGE_TRANSITIONS) ?>;
+    const TERMINAL_STAGES = <?= json_encode(AppConstants::TERMINAL_APPLICATION_STAGES) ?>;
 
     let currentApplication = null;
+    const interviewContainer = document.getElementById('interviewDateTimeContainer');
+    const interviewInput = document.getElementById('interviewDateTime');
+    const stageSelect = document.getElementById('newStage');
 
     document.addEventListener('DOMContentLoaded', () => {
 
         loadApplicationOverview();
+        
 
         document.getElementById('saveStageBtn').addEventListener('click', updateApplicationStage);
         document.getElementById('confirmRejectBtn').addEventListener('click', rejectApplication);
@@ -350,22 +328,37 @@ include '../../includes/header.php';
         document.getElementById('changeStageModal').addEventListener('show.bs.modal', () => {
 
         clearError('stageError');
-        document.getElementById('stageRemark').value = '';
+            document.getElementById('stageRemark').value = '';
 
-            if (currentApplication) {
-                updateAvailableStages(currentApplication.current_stage);
-            }
+                if (currentApplication) {
+                    updateAvailableStages(currentApplication.current_stage);
+                }
 
-        });
+            });
 
-        document.getElementById('rejectModal')
+            document.getElementById('rejectModal')
             .addEventListener('show.bs.modal', () => {
                 clearError('rejectError');
                 document.getElementById('rejectionReason').value = '';
 
             });
 
-    });
+            stageSelect.addEventListener('change', function () {
+               
+                const selectedOption = this.options[stageSelect.selectedIndex];
+
+                const newStage = selectedOption.dataset.label;
+
+                if (newStage === APPLICATION_STATUS['INTERVIEW']) {
+                    interviewContainer.classList.remove('d-none');
+                    interviewInput.required = true;
+                } else {
+                    interviewContainer.classList.add('d-none');
+                    interviewInput.required = false;
+                }
+            });
+    
+        });
 
 
     async function loadApplicationOverview() {
@@ -419,6 +412,9 @@ include '../../includes/header.php';
                 ? formatDate(application.interview_datetime)
                 : 'Not scheduled';
 
+                console.log('Interview DateTime:', application.interview_datetime);
+        document.getElementById('interviewDateTime').value = application.interview_datetime || '';
+
         document.getElementById('coverNote').textContent = application.cover_note || 'No cover note provided.';
 
         document.getElementById('backToPipeline').href =
@@ -447,22 +443,28 @@ include '../../includes/header.php';
 
         }
 
-        const isTerminalStage = [<?php echo json_encode(AppConstants::APPLICATION_STATUS['HIRED']); ?>, 
-        <?php echo json_encode(AppConstants::APPLICATION_STATUS['OFFERED']); ?>, 
-        <?php echo json_encode(AppConstants::APPLICATION_STATUS['OFFER_REJECTED']); ?>
-        ,<?php echo json_encode(AppConstants::APPLICATION_STATUS['WITHDRAWN']); ?>].includes(application.current_stage);
+        const currentStage = getApplicationStageKey(application.current_stage,true);
+        const allowedStages = STAGE_TRANSITIONS[currentStage] || [];
 
-        console.log('Is terminal stage:', isTerminalStage);
-        document.getElementById('openChangeStageModalBtn').disabled =
-            isTerminalStage ||
-            !(STAGE_TRANSITIONS[application.current_stage] || [])
-            .some(stage => stage !== <?php echo json_encode(AppConstants::APPLICATION_STATUS['REJECTED']); ?>);
+        const hasNextStage = allowedStages.some(stage => stage !== APPLICATION_STATUS['REJECTED']);
+        const isTerminalStage = TERMINAL_STAGES.includes(currentStage);
 
+        document.getElementById('openChangeStageModalBtn').disabled = isTerminalStage || !hasNextStage;
         document.getElementById('openRejectModalBtn').disabled = isTerminalStage;
-        console.log('Change stage button disabled:', document.getElementById('openChangeStageModalBtn').disabled);
 
     }
 
+    function getApplicationStageKey(stage, isKey = true) {
+        if (!stage) return null;
+
+        const key = Object.keys(APPLICATION_STATUS).find(
+            key => key === stage || APPLICATION_STATUS[key] === stage
+        );
+
+        if (!key) return null;
+
+        return isKey ? key : APPLICATION_STATUS[key];
+    }
 
     function updateStageBadge(stage) {
         const badge = document.getElementById('currentStageBadge');
@@ -473,26 +475,29 @@ include '../../includes/header.php';
 
     function updateAvailableStages(currentStage) {
 
-        const stageSelect = document.getElementById('newStage');
         const saveButton = document.getElementById('saveStageBtn');
-
+        const currentStageKey = getApplicationStageKey(currentStage);
         stageSelect.innerHTML = '';
 
         const placeholder = document.createElement('option');
 
         placeholder.value = '';
         placeholder.textContent = 'Select application stage';
+        placeholder.disabled = true;
+        placeholder.selected = true;
 
         stageSelect.appendChild(placeholder);
 
-        const allowedStages = (STAGE_TRANSITIONS[currentStage] || [])
-            .filter(stage => stage !== 'REJECTED');
+        const allowedStages = (STAGE_TRANSITIONS[currentStageKey] || [])
+            .filter(stage => stage !== APPLICATION_STATUS['REJECTED']);
 
         allowedStages.forEach(stage => {
-
             const option = document.createElement('option');
+            const stage_data_attribute = getApplicationStageKey(stage,false);
+
             option.value = stage;
             option.textContent = APPLICATION_STATUS[stage] || stage;
+            option.setAttribute('data-label', stage_data_attribute);
             stageSelect.appendChild(option);
 
         });
@@ -509,6 +514,9 @@ include '../../includes/header.php';
         } else {
             saveButton.disabled = false;
         }
+
+        interviewContainer.classList.add('d-none');
+        interviewInput.required = false;
 
     }
 
@@ -591,29 +599,39 @@ include '../../includes/header.php';
 
     async function updateApplicationStage() {
 
-        const newStage = document.getElementById('newStage').value;
+        // const stageSelect = document.getElementById('newStage');
+        const selectedOption = stageSelect.options[stageSelect.selectedIndex];
+
+        const newStageKey = selectedOption.value;
+        const newStage = selectedOption.dataset.label;
+
+        const currentStageKey = getApplicationStageKey(currentApplication.current_stage,true);
+
         const remark = document.getElementById('stageRemark').value.trim();
+        const interviewDateTime = document.getElementById('interviewDateTime').value;
+
         const saveButton = document.getElementById('saveStageBtn');
+
         clearError('stageError');
 
-        if (!newStage) {
+        if (!newStageKey) {
             showError('stageError', 'Please select an application stage.');
             return;
         }
 
         if (!currentApplication || !currentApplication.current_stage) {
-
             showError('stageError', 'Application details are not available.');
             return;
-
         }
 
-        if (!isValidStageTransition(currentApplication.current_stage, newStage)) {
-
+        if (!isValidStageTransition(currentStageKey, newStageKey)) {
             showError('stageError', 'This stage transition is not allowed.');
-
             return;
+        }
 
+        if (newStage === APPLICATION_STATUS['INTERVIEW'] && !interviewDateTime) {
+            showError('stageError', 'Please select the interview date and time.');
+            return;
         }
 
         saveButton.disabled = true;
@@ -630,7 +648,8 @@ include '../../includes/header.php';
                     body: JSON.stringify({
                         application_id: applicationId,
                         new_stage: newStage,
-                        remark: remark
+                        remark: remark,
+                        interview_datetime: interviewDateTime || null
                     })
                 }
             );
@@ -651,8 +670,6 @@ include '../../includes/header.php';
 
         } catch (error) {
 
-            console.error('Update stage error:', error);
-
             showError('stageError', error.message);
 
         } finally {
@@ -661,9 +678,7 @@ include '../../includes/header.php';
             saveButton.textContent = 'Update Stage';
 
         }
-
     }
-
 
     async function rejectApplication() {
 
@@ -682,7 +697,7 @@ include '../../includes/header.php';
             return;
         }
 
-        if (!isValidStageTransition(currentApplication.current_stage, 'REJECTED')) {
+        if (!isValidStageTransition(currentApplication.current_stage, APPLICATION_STATUS['REJECTED'])) {
             showError('rejectError', 'This application cannot be rejected at its current stage.');
             return;
         }

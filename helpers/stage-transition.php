@@ -2,53 +2,34 @@
 
 function isValidStageTransition(string $currentStage, string $newStage): bool
 {
-    $allowedTransitions = [
+    $allowedTransitions = AppConstants::APPLICATION_STAGE_TRANSITIONS;
 
-        'APPLIED' => [
-            'IN_REVIEW',
-            'REJECTED'
-        ],
-
-        'IN_REVIEW' => [
-            'INTERVIEW',
-            'REJECTED'
-        ],
-
-        'INTERVIEW' => [
-            'OFFERED',
-            'REJECTED'
-        ],
-
-        'OFFERED' => [
-            'OFFER_ACCEPTED',
-            'OFFER_REJECTED'
-        ],
-
-        'OFFER_ACCEPTED' => [
-            'HIRED'
-        ],
-
-        'OFFER_REJECTED' => [],
-
-        'HIRED' => [],
-
-        'REJECTED' => [],
-
-        'WITHDRAWN' => []
-
-    ];
-
-    // Validate current and new stages
     if (
-        !array_key_exists($currentStage, AppConstants::APPLICATION_STATUS) ||
-        !array_key_exists($newStage, AppConstants::APPLICATION_STATUS)
+        !in_array($currentStage, AppConstants::APPLICATION_STATUS, true) ||
+        !in_array($newStage, AppConstants::APPLICATION_STATUS, true)
     ) {
         return false;
     }
 
     return in_array(
-        $newStage,
-        $allowedTransitions[$currentStage] ?? [],
+        getApplicationStageKey($newStage),
+        $allowedTransitions[getApplicationStageKey($currentStage)] ?? [],
         true
     );
+}
+
+function getApplicationStageKey(string $stage, bool $isKey = true)
+{
+    if ($stage === '') {
+        return null;
+    }
+
+    foreach (AppConstants::APPLICATION_STATUS as $key => $value) {
+
+        if ($key === $stage || $value === $stage) {
+            return $isKey ? $key : $value;
+        }
+    }
+
+    return null;
 }
