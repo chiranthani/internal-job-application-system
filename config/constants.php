@@ -61,9 +61,10 @@ class AppConstants {
             'OFFER_REJECTED'
         ],
         'OFFER_ACCEPTED' => [
-            'HIRED'
+            'HIRED',
+            'WITHDRAWN',
         ],
-        'OFFER_REJECTED' => [],
+        'OFFER_REJECTED' => ['WITHDRAWN'],
         'HIRED' => [],
         'REJECTED' => [],
         'WITHDRAWN' => []
@@ -72,7 +73,6 @@ class AppConstants {
 
     const TERMINAL_APPLICATION_STAGES = [
         'REJECTED',
-        'OFFER_REJECTED',
         'WITHDRAWN',
         'HIRED'
     ];

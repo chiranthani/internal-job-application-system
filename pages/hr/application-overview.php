@@ -310,7 +310,7 @@ include '../../includes/header.php';
 
     const APPLICATION_STATUS = <?= json_encode(AppConstants::APPLICATION_STATUS) ?>;
     const STAGE_TRANSITIONS = <?= json_encode(AppConstants::APPLICATION_STAGE_TRANSITIONS) ?>;
-    const TERMINAL_STAGES = <?= json_encode(AppConstants::TERMINAL_APPLICATION_STAGES) ?>;
+    let TERMINAL_STAGES = <?= json_encode(AppConstants::TERMINAL_APPLICATION_STAGES) ?>;
 
     let currentApplication = null;
     const interviewContainer = document.getElementById('interviewDateTimeContainer');
@@ -450,7 +450,10 @@ include '../../includes/header.php';
         const isTerminalStage = TERMINAL_STAGES.includes(currentStage);
 
         document.getElementById('openChangeStageModalBtn').disabled = isTerminalStage || !hasNextStage;
-        document.getElementById('openRejectModalBtn').disabled = isTerminalStage;
+
+        let TERMINAL_STAGES_FOR_REJECT = new Set([...TERMINAL_STAGES, getApplicationStageKey(APPLICATION_STATUS['OFFER_REJECTED'], true)]);
+        const isTerminalRejectStage = TERMINAL_STAGES_FOR_REJECT.has(currentStage);
+        document.getElementById('openRejectModalBtn').disabled = isTerminalRejectStage;
 
     }
 
@@ -598,8 +601,6 @@ include '../../includes/header.php';
 
 
     async function updateApplicationStage() {
-
-        // const stageSelect = document.getElementById('newStage');
         const selectedOption = stageSelect.options[stageSelect.selectedIndex];
 
         const newStageKey = selectedOption.value;
