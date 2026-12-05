@@ -90,3 +90,46 @@ function getUnreadNotificationCount(PDO $pdo, $employeeId) {
 
 }
 
+
+// bulk notifications for all employees
+function createJobPublishedNotifications(PDO $pdo,int $postedBy,string $jobTitle,$message,$title) {
+
+    $sql = "INSERT INTO notifications (
+                employee_id,
+                sender_id,
+                application_id,
+                type,
+                message,
+                title,
+                send_datetime
+            )
+            SELECT
+                e.id,
+                :created_by,
+                NULL,
+                :notification_type,
+                :message,
+                :title,
+                NOW()
+            FROM employees e
+            WHERE e.id != :posted_by
+              AND e.employee_type != :employee_type";
+
+    try {
+     
+        $stmt = $pdo->prepare($sql);
+
+        return $stmt->execute([
+            ':created_by' => $postedBy,
+            ':notification_type' => AppConstants::NOTIFICATION_TYPES['5'],
+            ':message' => $message,
+            ':title' => $title,
+            ':posted_by' => $postedBy,
+            ':employee_type' => AppConstants::ROLE_HR_ADMIN
+        ]);
+
+    } catch (PDOException $e) {
+        logError('Job notification error: ' . $e->getMessage());
+        throw $e;
+    }
+}

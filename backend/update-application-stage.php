@@ -1,4 +1,3 @@
-
 <?php
 
 header("Content-Type: application/json; charset=UTF-8");
@@ -9,6 +8,7 @@ require_once __DIR__ . "/../config/constants.php";
 require_once __DIR__ . "/../includes/logger.php";
 require_once __DIR__ . "/../helpers/stage-history.php";
 require_once __DIR__ . "/../helpers/stage-transition.php";
+require_once __DIR__ . "/../helpers/notifications.php";
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
@@ -74,9 +74,10 @@ try {
 
     $pdo->beginTransaction();
 
-    $stmt = $pdo->prepare("SELECT current_stage, interview_datetime
-        FROM applications
-        WHERE id = :id
+    $stmt = $pdo->prepare("SELECT applications.current_stage, applications.interview_datetime, applications.applicant_id,jobs.title
+        FROM applications 
+        INNER JOIN jobs ON applications.job_id = jobs.id
+        WHERE applications.id = :id AND jobs.deleted_at IS NULL
         FOR UPDATE
     ");
 
@@ -122,6 +123,18 @@ try {
         apiError('Failed to store stage history.', 500);
     }
 
+    // send notification to applicant
+    $candidateId = (int) $application['applicant_id'];
+    if ($newStage == AppConstants::APPLICATION_STATUS['INTERVIEW']) {
+            createNotification($pdo,$candidateId,$changedBy,$applicationId,AppConstants::NOTIFICATION_TYPES['1'],
+            "You have been shortlisted for an interview for the position of '{$application['title']}'.","Interview Scheduled");
+    }
+
+    if ($newStage == AppConstants::APPLICATION_STATUS['OFFERED']) {
+            createNotification($pdo,$candidateId,$changedBy,$applicationId,AppConstants::NOTIFICATION_TYPES['2'],
+                "An offer has been made for the position of '{$application['title']}'. Check My Applications to review the offer."
+                ,"Offer Made");
+    }
     $pdo->commit();
 
     apiSuccess('Application stage updated successfully.', [

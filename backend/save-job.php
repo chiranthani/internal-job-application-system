@@ -6,6 +6,7 @@ require_once __DIR__ . "/../config/db.php";
 require_once __DIR__ . "/response.php";
 require_once __DIR__ . "/../config/constants.php";
 require_once __DIR__ . '/../includes/logger.php';
+require_once __DIR__ . "/../helpers/notifications.php";
 
 if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     apiError("Method not allowed.", 405);
@@ -29,6 +30,7 @@ try {
     $request = json_decode(file_get_contents("php://input"), true);
 
     if (!is_array($request)) {
+        $pdo->rollBack();
         apiError("Invalid request data.", 400);
     }
 
@@ -48,6 +50,7 @@ try {
         $id = filter_var($id, FILTER_VALIDATE_INT);
 
         if ($id === false || $id <= 0) {
+            $pdo->rollBack();
             apiError("Invalid job ID.", 422);
         }
     } else {
@@ -55,22 +58,26 @@ try {
     }
 
     if (empty(trim($title)) || empty($department_id)) {
+        $pdo->rollBack();
         apiError("Job title and department are required.", 422);
     }
 
     $allowedStatuses = [AppConstants::JOB_STATUS_DRAFT, AppConstants::JOB_STATUS_PUBLISHED];
 
     if (!in_array($status, $allowedStatuses, true)) {
+        $pdo->rollBack();
         apiError("Invalid job status.", 422);
     }
 
     if ($employment_type !== "" && !in_array($employment_type, AppConstants::EMPLOYMENT_TYPES, true)) {
+        $pdo->rollBack();
         apiError("Invalid employment type.", 422);
     }
 
     if ($no_of_vacancy !== "" && $no_of_vacancy !== null) {
 
         if (filter_var($no_of_vacancy, FILTER_VALIDATE_INT) === false || (int)$no_of_vacancy < 1) {
+            $pdo->rollBack();
             apiError("Number of vacancies must be at least 1.", 422);
         }
 
@@ -85,6 +92,7 @@ try {
         $department_id = filter_var($department_id, FILTER_VALIDATE_INT);
 
         if ($department_id === false || $department_id <= 0) {
+            $pdo->rollBack();
             apiError("Invalid department selected.", 422);
         }
 
@@ -99,6 +107,7 @@ try {
         ]);
 
         if (!$departmentStmt->fetch(PDO::FETCH_ASSOC)) {
+            $pdo->rollBack();
             apiError("Selected department does not exist.", 422);
         }
     } else {
@@ -110,10 +119,12 @@ try {
         $deadlineDate = DateTimeImmutable::createFromFormat("Y-m-d", $closing_date);
 
         if (!$deadlineDate || $deadlineDate->format("Y-m-d") !== $closing_date) {
+            $pdo->rollBack();
             apiError("Invalid closing date.", 422);
         }
 
         if ($status === AppConstants::JOB_STATUS_PUBLISHED && $deadlineDate < new DateTimeImmutable("today")) {
+            $pdo->rollBack();
             apiError("Closing date cannot be in the past.", 422);
         }
 
@@ -132,9 +143,12 @@ try {
             $no_of_vacancy === null ||
             $department_id === null
         ) {
+            $pdo->rollBack();
             apiError("Please complete all required fields before publishing.",422);
         }
     }
+
+    $pdo->beginTransaction();
 
     // Update existing job
     if ($id !== null) {
@@ -145,6 +159,7 @@ try {
         $jobData = $checkStmt->fetch(PDO::FETCH_ASSOC);
 
         if (!$jobData) {
+            $pdo->rollBack();
             apiError("Job vacancy not found.", 404);
         }
 
@@ -154,6 +169,7 @@ try {
         $applicationData = $applicationsStmt->fetch(PDO::FETCH_ASSOC);
 
         if ($jobData && $jobData['status'] === AppConstants::JOB_STATUS_PUBLISHED && $applicationData['application_count'] > 0 && $status === AppConstants::JOB_STATUS_DRAFT) {
+            $pdo->rollBack();
             apiError("Published jobs with applications cannot be reverted to draft.", 400);
         }
 
@@ -182,15 +198,10 @@ try {
             "id" => $id
         ]);
 
-        apiSuccess(
-            $status === AppConstants::JOB_STATUS_PUBLISHED
+        $jobId = $id;
+        $message = $status === AppConstants::JOB_STATUS_PUBLISHED
                 ? "Job vacancy updated and published successfully."
-                : "Job draft updated successfully.",
-            [
-                "job_id" => $id,
-                "status" => $status
-            ]
-        );
+                : "Job draft updated successfully.";
 
     } else {
 
@@ -232,25 +243,33 @@ try {
 
         $jobId = (int)$pdo->lastInsertId();
 
-        apiSuccess(
-            $status === AppConstants::JOB_STATUS_PUBLISHED
+        $message = $status === AppConstants::JOB_STATUS_PUBLISHED
                 ? "Job vacancy published successfully."
-                : "Job draft saved successfully.",
-            [
-                "job_id" => $jobId,
-                "status" => $status
-            ],
-            201
-        );
+                : "Job draft saved successfully.";
     }
+    
+        // send notification
+        if($status == AppConstants::JOB_STATUS_PUBLISHED){
+            $msgTitle = $id == null ? "New Job Vacancy":"Updated Job Vacancy";
+            $notificationMsg = $id == null ? "A new job vacancy '{$title}' has been posted" : "Updated the job vacancy '{$title}'";
+            createJobPublishedNotifications($pdo, $posted_by, $title,$notificationMsg,$msgTitle);
+         
+        }
+
+        $pdo->commit();
+
+        apiSuccess($message,["job_id" => $jobId,"status" => $status],200);
 
 } catch (PDOException $e) {
-
+    $pdo->rollBack();
     logError("Save job database error: " . $e->getMessage());
     apiError("Database error. Please try again later.", 500);
 
 } catch (Throwable $e) {
 
+    if ($pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
     logError("Save job error: " . $e->getMessage());
     apiError("Something went wrong. Please try again later.", 500);
 }

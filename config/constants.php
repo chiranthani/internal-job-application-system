@@ -76,4 +76,13 @@ class AppConstants {
         'WITHDRAWN',
         'HIRED'
     ];
+
+    const NOTIFICATION_TYPES = [
+        'NEW_APPLICATION',
+        'INTERVIEW_SCHEDULED',
+        'OFFER_MADE',
+        'OFFER_ACCEPTED',
+        'OFFER_REJECTED',
+        'JOB_VACANCY'
+    ];
 }

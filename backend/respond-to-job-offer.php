@@ -7,7 +7,7 @@ require_once __DIR__ . "/response.php";
 require_once __DIR__ . "/../config/constants.php";
 require_once __DIR__ . "/../includes/logger.php";
 require_once __DIR__ . "/../helpers/stage-history.php";
-
+require_once __DIR__ . "/../helpers/notifications.php";
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
@@ -49,13 +49,18 @@ try {
     $pdo->beginTransaction();
 
     $applicationStmt = $pdo->prepare("SELECT
-            id,
-            applicant_id,
-            current_stage,
-            offer_response
+            applications.id,
+            applications.applicant_id,
+            applications.current_stage,
+            applications.offer_response,
+            jobs.title AS job_title,
+            jobs.posted_by AS employer_id,
+            CONCAT(employees.first_name, ' ', employees.last_name) AS applicant_name
         FROM applications
-        WHERE id = :application_id
-          AND applicant_id = :applicant_id
+        INNER JOIN jobs ON applications.job_id = jobs.id
+        INNER JOIN employees ON applications.applicant_id = employees.id
+        WHERE applications.id = :application_id
+          AND applications.applicant_id = :applicant_id
         FOR UPDATE
     ");
 
@@ -85,6 +90,17 @@ try {
     if (!storeStageHistory($pdo, $applicationId, $newStage, $stageRemark, $employeeId)) {
         $pdo->rollBack();
         apiError('Failed to store stage history.', 500);
+    }
+
+    // notify the hr about the applicant's response
+    $hrId = (int) $application['employer_id'];
+    if ($newStage == AppConstants::APPLICATION_STATUS['OFFER_ACCEPTED']) {
+        createNotification($pdo,$hrId,$employeeId,$applicationId,AppConstants::NOTIFICATION_TYPES['3'],
+        "'{$application['applicant_name']}' accepted the offer for '{$application['job_title']}'.","Offer Accepted");
+
+    } elseif ($newStage == AppConstants::APPLICATION_STATUS['OFFER_REJECTED']) {
+        createNotification($pdo,$hrId,$employeeId,$applicationId,AppConstants::NOTIFICATION_TYPES['4'],
+        "'{$application['applicant_name']}' rejected the offer for '{$application['job_title']}'.","Offer Rejected");
     }
 
     $pdo->commit();
