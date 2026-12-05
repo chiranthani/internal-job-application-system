@@ -31,6 +31,7 @@ try {
             a.job_id,
             a.current_stage AS stage,
             a.applied_at,
+            a.interview_datetime,
             a.offer_response,
             j.title AS job_title,
             j.employment_type
