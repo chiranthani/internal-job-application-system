@@ -19,6 +19,7 @@ class RoleBasedMenus
 
             case 1: // hr admin
                 echo '<li class="nav-item"><a class="nav-link ' . $isActive('dashboard.php') . '" href="' . $base_url . 'pages/hr/dashboard.php">Dashboard</a></li>';
+                echo '<li class="nav-item"><a class="nav-link ' . $isActive('employees.php') . '" href="' . $base_url . 'pages/hr/employees.php">Employees</a></li>';
                 echo '<li class="nav-item"><a class="nav-link ' . $isActive('jobs.php') . '" href="' . $base_url . 'pages/hr/jobs.php">Job Listings</a></li>';
                 echo '<li class="nav-item"><a class="nav-link ' . $isActive('applications.php') . '" href="' . $base_url . 'pages/hr/applications.php">Applications</a></li>';
                 break;
