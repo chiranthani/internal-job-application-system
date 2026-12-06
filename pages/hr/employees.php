@@ -207,6 +207,13 @@ include '../../includes/header.php';
                         </a>
 
                         <button type="button"
+                            class="btn btn-sm btn-outline-warning reset-password-btn"
+                            data-id="${Number(employee.id)}"
+                            title="Reset Password">
+                            <i class="fa-solid fa-key"></i>
+                        </button>
+
+                        <button type="button"
                             class="btn btn-sm btn-outline-${Number(employee.status) === 1 ? 'danger' : 'success'} toggle-status-btn"
                             data-id="${Number(employee.id)}"
                             data-status="${Number(employee.status)}"
@@ -319,6 +326,7 @@ include '../../includes/header.php';
 
         tableBody.addEventListener('click', async function(event) {
             const toggleButton = event.target.closest('.toggle-status-btn');
+            const resetButton = event.target.closest('.reset-password-btn');
 
             if (toggleButton) {
                 const id = toggleButton.dataset.id;
@@ -335,6 +343,19 @@ include '../../includes/header.php';
                     `Employee ${action}d successfully.`, {
                         status: status === 1 ? 0 : 1
                     }
+                );
+            }
+            if (resetButton) {
+                const id = resetButton.dataset.id;
+
+                if (!confirm('Are you sure you want to reset this employee password?')) {
+                    return;
+                }
+
+                await updateEmployeeAction(
+                    'backend/employee-reset-password.php',
+                    id,
+                    'Password reset successfully. The temporary password was emailed.'
                 );
             }
         });
