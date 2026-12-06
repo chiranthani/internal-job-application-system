@@ -21,7 +21,7 @@ function sendEmployeeLoginEmail(string $email, string $name, string $password, b
 
     $subject = $isReset
         ? 'Your Recruitment Platform Password Has Been Reset'
-        : 'Welcome to ' . $companyName . ' - Your Login Details';
+        : 'Welcome to company recruitment platform - Your Login Details';
 
     $introMessage = $isReset
         ? 'Your recruitment platform password has been reset successfully.'
@@ -29,7 +29,7 @@ function sendEmployeeLoginEmail(string $email, string $name, string $password, b
 
     $message = "
     <html>
-    <body style='font-family: Arial, sans-serif; color: #333;'>
+    <body style='font-family: Arial, sans-serif; color: #333; padding:10px'>
         <h2>Hello " . htmlspecialchars($name) . ",</h2>
 
         <p>{$introMessage}</p>
@@ -61,12 +61,80 @@ function sendEmployeeLoginEmail(string $email, string $name, string $password, b
     ";
 
     $headers = [
-        'From' => 'no-reply@yourdomain.com',
-        'Reply-To' => 'no-reply@yourdomain.com',
+        'From' => 'no-reply@abc.com',
+        'Reply-To' => 'no-reply@abc.com',
         'MIME-Version' => '1.0',
         'Content-Type' => 'text/html; charset=UTF-8',
         'X-Mailer' => 'PHP/' . phpversion()
     ];
 
     return mail($email, $subject, $message, $headers);
+}
+
+
+
+
+
+function convertJoinDate(string $joinDate): ?string{
+
+    $joinDate = trim($joinDate);
+
+    $formats = [
+        'Y-m-d',
+        'd/m/Y',
+        'd-m-Y',
+        'm/d/Y'
+    ];
+
+    foreach ($formats as $format) {
+
+        $date = DateTimeImmutable::createFromFormat(
+            '!' . $format,
+            $joinDate
+        );
+
+        $errors = DateTimeImmutable::getLastErrors();
+
+        if (
+            $date !== false &&
+            ($errors === false ||
+                ($errors['warning_count'] === 0 &&
+                 $errors['error_count'] === 0))
+        ) {
+            // Verify the input represents the same date.
+            $normalisedInput = match ($format) {
+                'Y-m-d' => $date->format('Y-m-d'),
+                'd/m/Y' => $date->format('d/m/Y'),
+                'd-m-Y' => $date->format('d-m-Y'),
+                'm/d/Y' => $date->format('n/j/Y')
+            };
+
+            if ($normalisedInput === $joinDate) {
+                return $date->format('Y-m-d');
+            }
+        }
+    }
+
+    logError("Invalid join date: {$joinDate}");
+
+    return null;
+}
+
+
+
+function hasCompletedOneYear(string $joinDate)
+{
+    $formattedDate = convertJoinDate($joinDate);
+    if ($formattedDate === null) {
+        return null;
+    }
+
+    $date = new DateTimeImmutable($formattedDate);
+    $today = new DateTimeImmutable('today');
+
+
+    if($date->modify('+1 year') <= $today){
+        return $formattedDate;
+    }
+    return null;
 }

@@ -3,6 +3,7 @@
 $ACCESS_RULES = [
     "/pages/hr/dashboard.php" => [AppConstants::ROLE_HR_ADMIN],
     "/pages/hr/employees.php" => [AppConstants::ROLE_HR_ADMIN],
+    "/pages/hr/employee-import.php"=>[AppConstants::ROLE_HR_ADMIN],
     "/pages/hr/jobs.php" => [AppConstants::ROLE_HR_ADMIN],
     "/pages/hr/job.php" => [AppConstants::ROLE_HR_ADMIN],
     "/pages/hr/applications.php" => [AppConstants::ROLE_HR_ADMIN],
