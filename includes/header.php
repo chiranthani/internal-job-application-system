@@ -143,3 +143,200 @@ $profileInitial = strtoupper(mb_substr(trim($username), 0, 1));
         </div>
     </nav>
 </header>
+
+<script>
+
+document.addEventListener('DOMContentLoaded', function () {
+
+    const notificationCount = document.getElementById('notificationCount');
+    const notificationList = document.getElementById('notificationList');
+    const bellBtn = document.getElementById('bellBtn');
+
+    if (!notificationCount || !notificationList || !bellBtn) {
+        return;
+    }
+
+    const BASE_URL = <?php echo json_encode(BaseConfig::$BASE_URL); ?>;
+    const GET_NOTIFICATIONS_URL = BASE_URL + 'backend/get-header-notifications.php';
+    const MARK_READ_URL = BASE_URL + 'backend/mark-notification-read.php';
+
+    let isLoadingNotifications = false;
+    let isMarkingAsRead = false;
+
+    function formatNotificationDate(dateValue) {
+
+        if (!dateValue) return '';
+        const date = new Date(dateValue.replace(' ', 'T'));
+
+        if (isNaN(date.getTime())) return '';
+        return date.toLocaleString();
+    }
+
+    // update unread notification count
+    function updateNotificationCount(count) {
+
+        count = Number(count) || 0;
+        notificationCount.textContent = count > 99 ? '99+' : count;
+        notificationCount.style.display = count > 0 ? 'inline-block' : 'none';
+    }
+
+    // render latest notifications
+    function renderNotifications(notifications) {
+
+        notificationList.replaceChildren();
+        if (!notifications || notifications.length === 0) {
+
+            const emptyItem = document.createElement('li');
+            emptyItem.className = 'px-3 py-4 text-center text-muted small';
+            emptyItem.textContent = 'No notifications available.';
+            notificationList.appendChild(emptyItem);
+
+            return;
+        }
+
+        notifications.forEach(function (notification) {
+
+            const li = document.createElement('li');
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className =
+                'w-100 text-start border-0 px-3 py-3 ' +
+                'border-bottom notification-item';
+
+            button.dataset.notificationId = notification.id;
+
+            if (Number(notification.is_read) === 0) {
+                button.classList.add('bg-light');
+            } else {
+                button.classList.add('bg-white');
+            }
+
+            // title
+            const title = document.createElement('div');
+
+            title.className = 'fw-semibold small text-dark';
+            title.textContent = notification.title || 'Notification';
+
+            //  message
+            const message = document.createElement('div');
+            message.className = 'small text-secondary mt-1';
+            message.textContent = notification.message || '';
+
+            // date
+            const date = document.createElement('div');
+            date.className = 'small text-muted mt-2';
+
+            date.textContent = formatNotificationDate(notification.send_datetime);
+            button.appendChild(title);
+            button.appendChild(message);
+            button.appendChild(date);
+
+            li.appendChild(button);
+            notificationList.appendChild(li);
+
+        });
+    }
+
+    async function loadNotifications() {
+
+        if (isLoadingNotifications) return null;
+        isLoadingNotifications = true;
+
+        try {
+            const response = await fetch(GET_NOTIFICATIONS_URL, {
+                method: 'GET',
+                headers: {
+                    'Accept': 'application/json'
+                },
+                cache: 'no-store'
+            });
+
+            if (!response.ok) {
+                throw new Error('Unable to load notifications.');
+            }
+
+            const data = await response.json();
+
+            if (!data.success) {
+                throw new Error(
+                    data.message || 'Notification loading failed.'
+                );
+            }
+
+            updateNotificationCount(data.data.unread_count);
+            renderNotifications(data.data.notifications);
+
+            return data.data;
+
+        } catch (error) {
+            console.error('Notification loading error:', error);
+            return null;
+
+        } finally {
+            isLoadingNotifications = false;
+        }
+    }
+
+    async function markAllAsRead() {
+
+        if (isMarkingAsRead) return;
+        isMarkingAsRead = true;
+
+        try {
+            const response = await fetch(MARK_READ_URL, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error('Unable to update notifications.');
+            }
+
+            const data = await response.json();
+
+            if (!data.success) {
+                throw new Error(
+                    data.message || 'Unable to mark notifications as read.'
+                );
+            }
+
+            updateNotificationCount(0);
+            await loadNotifications();
+
+        } catch (error) {
+            console.error('Mark notifications read error:', error);
+        } finally {
+            isMarkingAsRead = false;
+        }
+    }
+
+    // handle notification dropdown opening
+    bellBtn.addEventListener('shown.bs.dropdown', async function () {
+
+        const data = await loadNotifications();
+        // mark all as read only when unread notifications exist
+        if (data && Number(data.unread_count) > 0) {
+            await markAllAsRead();
+        }
+
+    });
+
+    loadNotifications();
+
+    // refresh every 30 seconds
+    setInterval(function () {
+        loadNotifications();
+
+    }, 30000);
+
+    // refresh when browser tab becomes active
+    document.addEventListener('visibilitychange', function () {
+        if (!document.hidden) {
+            loadNotifications();
+        }
+    });
+});
+</script>
