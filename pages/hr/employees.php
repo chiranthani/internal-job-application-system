@@ -32,8 +32,8 @@ include '../../includes/header.php';
             <label class="form-label">Status</label>
             <select class="form-select" id="statusFilter">
                 <option value="all">All Statuses</option>
-                <option value="<?php echo(AppConstants::ACTIVE_STATUS);?>"><?php echo(AppConstants::ACTIVE_STATUS);?></option>
-                <option value="<?php echo(AppConstants::INACTIVE_STATUS);?>"><?php echo(AppConstants::INACTIVE_STATUS);?></option>
+                <option value="<?php echo(AppConstants::ACTIVE_STATUS);?>">Active</option>
+                <option value="<?php echo(AppConstants::INACTIVE_STATUS);?>">Inactive</option>
             </select>
         </div>
 

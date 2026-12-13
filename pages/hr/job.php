@@ -410,7 +410,7 @@ function validateForm(isPublish) {
     }
 
     if (!isValid) {
-        showMessage('Please complete all required fields correctly.');
+        showMessage('Please complete all required fields before publishing.');
     }
 
     return isValid;

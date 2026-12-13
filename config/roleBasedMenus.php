@@ -22,6 +22,7 @@ class RoleBasedMenus
                 echo '<li class="nav-item"><a class="nav-link ' . $isActive('employees.php') . '" href="' . $base_url . 'pages/hr/employees.php">Employees</a></li>';
                 echo '<li class="nav-item"><a class="nav-link ' . $isActive('jobs.php') . '" href="' . $base_url . 'pages/hr/jobs.php">Job Listings</a></li>';
                 echo '<li class="nav-item"><a class="nav-link ' . $isActive('applications.php') . '" href="' . $base_url . 'pages/hr/applications.php">Applications</a></li>';
+                echo '<li class="nav-item"><a class="nav-link ' . $isActive('reports.php') . '" href="' . $base_url . 'pages/hr/reports.php">Reports</a></li>';
                 break;
 
             case 2: // applicant

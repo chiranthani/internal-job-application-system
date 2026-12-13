@@ -44,9 +44,15 @@ $employeePositions = $positions->fetchAll(PDO::FETCH_ASSOC);
 
 <main class="container-fluid px-3 px-md-4 py-4">
 
-    <div class="mb-4">
-        <h3 class="fw-semibold mb-1">Edit Employee</h3>
-        <p class="text-muted mb-0">Update employee information.</p>
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div>
+            <h3 class="fw-semibold mb-1">Edit Employee</h3>
+             <p class="text-muted mb-0">Update employee information.</p>
+        </div>
+        <a href="<?= BaseConfig::$BASE_URL; ?>pages/hr/employees.php" class="btn btn-outline-secondary">
+            <i class="fa-solid fa-arrow-left me-2"></i>
+            Back to Listings
+        </a>
     </div>
 
     <div id="pageMessage" class="alert d-none"></div>
@@ -72,7 +78,7 @@ $employeePositions = $positions->fetchAll(PDO::FETCH_ASSOC);
                         <input type="email" class="form-control"
                                id="email"
                                value="<?= htmlspecialchars($employee['email']) ?>"
-                               required>
+                               readonly>
                     </div>
 
                     <div class="col-md-6">
@@ -207,7 +213,6 @@ document.addEventListener('DOMContentLoaded', function () {
                     id: Number(document.getElementById('employeeId').value),
                     first_name: document.getElementById('firstName').value.trim(),
                     last_name: document.getElementById('lastName').value.trim(),
-                    email: document.getElementById('email').value.trim(),
                     join_date: document.getElementById('joinDate').value,
                     department_id: Number(document.getElementById('departmentId').value),
                     position_id: Number(document.getElementById('positionId').value)
