@@ -42,105 +42,126 @@ $profileInitial = strtoupper(mb_substr(trim($username), 0, 1));
 
             </a>
 
-       
-        <!-- Navbar Content -->
-        <div class="collapse navbar-collapse" id="mainNavbar">
+        <?php if ($is_logged_in): ?>
+            <button
+                class="navbar-toggler"
+                type="button"
+                data-bs-toggle="offcanvas"
+                data-bs-target="#mainNavbar"
+                aria-controls="mainNavbar"
+                aria-label="Open navigation menu"
+            >
+                <span class="navbar-toggler-icon"></span>
+            </button>
+        <?php endif; ?>
 
-            <!-- Navigation Links -->
-            <div class="navbar-nav me-auto align-items-lg-center gap-lg-3 py-3 py-lg-0">
-                <?php
-                    RoleBasedMenus::render(
-                        $role_id,
-                        BaseConfig::$BASE_URL,
-                        $currentPath,
-                        'web'
-                    );
-                ?>
-            </div>
-
-            <!-- Right Side Actions -->
-            <?php if ($is_logged_in): ?>
-
-                <div class="d-flex align-items-center gap-3 ms-lg-auto">
-
-                    <!-- Notifications -->
-                    <div class="dropdown">
-
-                        <button
-                            class="btn btn-light border-0 position-relative p-2"
-                            type="button"
-                            id="bellBtn"
-                            data-bs-toggle="dropdown"
-                            aria-expanded="false"
-                            title="Notifications"
-                        >
-                            <i class="fa-regular fa-bell fs-5 text-secondary"></i>
-
-                            <span
-                                id="notificationCount"
-                                class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-primary"
-                                style="display:none;"
-                            >0</span>
-                        </button>
- 
-                        <!-- Notification Dropdown -->
-                        <div
-                            class="dropdown-menu dropdown-menu-end shadow border-0 p-0 mt-2"
-                            id="notificationDropdown"
-                            style="width: 320px;"
-                        >
-                            <div class="px-3 py-3 border-bottom">
-                                <h6 class="mb-0 fw-semibold">Notifications</h6>
-                            </div>
-
-                            <ul id="notificationList" class="list-unstyled mb-0">
-                                <li class="px-3 py-3 text-muted small">
-                                    Loading...
-                                </li>
-                            </ul>
-
-                            <div class="border-top text-center py-2">
-                                <a
-                                    href="<?php echo BaseConfig::$BASE_URL; ?>pages/notifications.php"
-                                    class="text-decoration-none small fw-semibold"
-                                >
-                                    View all notifications
-                                </a>
-                            </div>
-                        </div>
-
-                    </div>
-
-                    <!-- Profile Avatar and Name -->
-
-                    <div class="d-flex align-items-center gap-2">
-                        <div
-                            class="profile-avatar-navbar"
-                            title="<?php echo htmlspecialchars($username); ?>"
-                        >
-                            <?php echo htmlspecialchars($profileInitial); ?>
-                        </div>
-
-                        <span class="fw-semibold text-dark d-none d-sm-inline">
-                            <?php echo htmlspecialchars($username); ?>
-                        </span>
-
-                    </div>
-
-                    <!-- Logout -->
-                    <a
-                        href="<?php echo BaseConfig::$BASE_URL; ?>logout.php"
-                        class="btn btn-outline-secondary d-flex align-items-center justify-content-center logout-btn"
-                        title="Logout"
-                    >
-                        <i class="fa-solid fa-right-from-bracket fs-5"></i>
-                    </a>
-
+        <?php if ($is_logged_in): ?>
+            <div class="offcanvas offcanvas-end" tabindex="-1" id="mainNavbar" aria-labelledby="mainNavbarLabel">
+                <div class="offcanvas-header border-bottom">
+                    <h5 class="offcanvas-title" id="mainNavbarLabel">Menu</h5>
+                    <button
+                        type="button"
+                        class="btn-close"
+                        data-bs-dismiss="offcanvas"
+                        aria-label="Close navigation menu"
+                    ></button>
                 </div>
 
-            <?php endif; ?>
+                <div class="offcanvas-body">
+                    <!-- Navigation Links -->
+                    <div class="navbar-nav me-auto align-items-lg-center gap-lg-3 py-3 py-lg-0">
+                        <?php
+                            RoleBasedMenus::render(
+                                $role_id,
+                                BaseConfig::$BASE_URL,
+                                $currentPath,
+                                'web'
+                            );
+                        ?>
+                    </div>
 
-        </div>
+                    <!-- Right Side Actions -->
+
+                    <div class="navbar-actions d-flex align-items-center gap-3 ms-lg-auto">
+
+                        <!-- Notifications -->
+                        <div class="dropdown">
+
+                            <button
+                                class="btn btn-light border-0 position-relative p-2"
+                                type="button"
+                                id="bellBtn"
+                                data-bs-toggle="dropdown"
+                                aria-expanded="false"
+                                title="Notifications"
+                            >
+                                <i class="fa-regular fa-bell fs-5 text-secondary"></i>
+
+                                <span
+                                    id="notificationCount"
+                                    class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-primary"
+                                    style="display:none;"
+                                >0</span>
+                            </button>
+ 
+                            <!-- Notification Dropdown -->
+                            <div
+                                class="dropdown-menu dropdown-menu-end shadow border-0 p-0 mt-2"
+                                id="notificationDropdown"
+                                style="width: 320px;"
+                            >
+                                <div class="px-3 py-3 border-bottom">
+                                    <h6 class="mb-0 fw-semibold">Notifications</h6>
+                                </div>
+
+                                <ul id="notificationList" class="list-unstyled mb-0">
+                                    <li class="px-3 py-3 text-muted small">
+                                        Loading...
+                                    </li>
+                                </ul>
+
+                                <div class="border-top text-center py-2">
+                                    <a
+                                        href="<?php echo BaseConfig::$BASE_URL; ?>pages/notifications.php"
+                                        class="text-decoration-none small fw-semibold"
+                                    >
+                                        View all notifications
+                                    </a>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- Profile Avatar and Name -->
+
+                        <div class="d-flex align-items-center gap-2">
+                            <div
+                                class="profile-avatar-navbar"
+                                title="<?php echo htmlspecialchars($username); ?>"
+                            >
+                                <?php echo htmlspecialchars($profileInitial); ?>
+                            </div>
+
+                            <span class="fw-semibold text-dark d-none d-sm-inline">
+                                <?php echo htmlspecialchars($username); ?>
+                            </span>
+
+                        </div>
+
+                        <!-- Logout -->
+                        <a
+                            href="<?php echo BaseConfig::$BASE_URL; ?>logout.php"
+                            class="btn btn-outline-secondary d-flex align-items-center justify-content-center logout-btn"
+                            title="Logout"
+                        >
+                            <i class="fa-solid fa-right-from-bracket fs-5"></i>
+                        </a>
+
+                    </div>
+
+                </div>
+            </div>
+        <?php endif; ?>
     </nav>
 </header>
 
