@@ -79,12 +79,6 @@ $exportUrl = '?' . http_build_query($baseQuery + ['export' => 'csv']);
                     </select>
                     <noscript><button type="submit" class="btn btn-primary btn-sm mt-2">Load report</button></noscript>
                 </div>
-                <div class="col-12 col-md-8">
-                    <p class="text-muted mb-0">
-                        <i class="fa-solid <?php echo e($rep['icon']); ?> me-1"></i>
-                        <?php echo e($rep['description']); ?>
-                    </p>
-                </div>
             </div>
         </div>
     </form>
