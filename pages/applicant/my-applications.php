@@ -377,7 +377,7 @@ include '../../includes/header.php';
         }
 
         function openRespond(applicationId) {
-            console.log('openRespond called with applicationId:', applicationId);
+            
             const app = applications.find(function(item) {
                 return String(item.id) === String(applicationId);
             });
