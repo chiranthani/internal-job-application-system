@@ -134,18 +134,34 @@ $profileInitial = strtoupper(mb_substr(trim($username), 0, 1));
 
                         <!-- Profile Avatar and Name -->
 
-                        <div class="d-flex align-items-center gap-2">
-                            <div
-                                class="profile-avatar-navbar"
-                                title="<?php echo htmlspecialchars($username); ?>"
+                        <div class="dropdown">
+                            <button
+                                class="btn d-flex align-items-center gap-2 p-0 border-0 bg-transparent"
+                                type="button"
+                                id="profileMenuButton"
+                                data-bs-toggle="dropdown"
+                                aria-expanded="false"
+                                aria-label="Open profile menu"
                             >
-                                <?php echo htmlspecialchars($profileInitial); ?>
-                            </div>
+                                <span
+                                    class="profile-avatar-navbar"
+                                    title="<?php echo htmlspecialchars($username); ?>"
+                                >
+                                    <?php echo htmlspecialchars($profileInitial); ?>
+                                </span>
 
-                            <span class="fw-semibold text-dark d-none d-sm-inline">
-                                <?php echo htmlspecialchars($username); ?>
-                            </span>
-
+                                <span class="fw-semibold text-dark d-none d-sm-inline">
+                                    <?php echo htmlspecialchars($username); ?>
+                                </span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-start shadow border-0 mt-2" aria-labelledby="profileMenuButton">
+                                <li>
+                                    <a class="dropdown-item" href="<?php echo BaseConfig::$BASE_URL; ?>pages/change-password.php">
+                                        <i class="fa-solid fa-key me-2 text-secondary"></i>
+                                        Change password
+                                    </a>
+                                </li>
+                            </ul>
                         </div>
 
                         <!-- Logout -->
