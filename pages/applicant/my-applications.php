@@ -148,15 +148,26 @@ include '../../includes/header.php';
             return node;
         }
 
-        function formatDate(value) {
+        function formatDate(value, time = false) {
             const date = new Date(String(value).replace(' ', 'T'));
-            return isNaN(date) ?
-                String(value ?? '-') :
-                date.toLocaleDateString('en-US', {
-                    month: 'short',
-                    day: 'numeric',
-                    year: 'numeric'
-                });
+
+            if (isNaN(date.getTime())) {
+                return String(value ?? '-');
+            }
+
+            const options = {
+                month: 'short',
+                day: 'numeric',
+                year: 'numeric'
+            };
+
+            if (time) {
+                options.hour = '2-digit';
+                options.minute = '2-digit';
+                options.hour12 = true;
+            }
+
+            return date.toLocaleString('en-US', options);
         }
 
         function showMessage(text, type = 'danger') {
@@ -232,7 +243,7 @@ include '../../includes/header.php';
                 interviewHTML = `
                     <div class="small ${interviewColor} fw-semibold mt-2">
                         <i class="fa-solid ${interviewIcon} me-1"></i>
-                        Interview: ${formatDate(app.interview_datetime)}
+                        Interview: ${formatDate(app.interview_datetime,true)}
                     </div>
                 `;
             }
