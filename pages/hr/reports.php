@@ -96,7 +96,7 @@ $exportUrl = '?' . http_build_query($baseQuery + ['export' => 'csv']);
                             <select class="form-select" id="f_<?php echo e($k); ?>" name="<?php echo e($k); ?>">
                                 <option value="">All</option>
                                 <?php foreach ($f['options'] as $ov => $ol): ?>
-                                    <option value="<?php echo e($ov); ?>" <?php echo (string)$d['vals'][$k] === (string)$ov ? 'selected' : ''; ?>>
+                                    <option value="<?php echo e($ol); ?>" <?php echo (string)($d['vals'][$k] ?? '') === (string)$ol ? 'selected' : ''; ?>>
                                         <?php echo e($ol); ?>
                                     </option>
                                 <?php endforeach; ?>

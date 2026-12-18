@@ -231,7 +231,10 @@ function readFilterValue(array $filter, $raw): string
 {
     $value = trim((string)$raw);
 
-    if ($filter['type'] === 'select' && !array_key_exists($value, $filter['options'])) {
+    // Convert URL-encoded plus signs to spaces if still present
+    $value = str_replace('+', ' ', $value);
+
+    if ($filter['type'] === 'select' && !in_array($value, $filter['options'], true)) {
         return '';
     }
     return $value;
