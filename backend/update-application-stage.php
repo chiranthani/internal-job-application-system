@@ -119,7 +119,7 @@ try {
     }
 
 
-    if (!storeStageHistory($pdo,$applicationId,$updatedStage,$remark,$changedBy)) {
+    if (!storeStageHistory($pdo,$applicationId,$updatedStage ? $updatedStage:$newStage,$remark,$changedBy)) {
         $pdo->rollBack();
         apiError('Failed to store stage history.', 500);
     }

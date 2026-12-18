@@ -100,7 +100,7 @@ include '../../includes/header.php';
 
                 <label class="btn btn-outline-primary text-start w-100 p-3 mb-2" for="respAccept">
                     <strong class="d-block">Accept the offer</strong>
-                    <span class="d-block small">HR will be told you want the role.</span>
+                    <span class="d-block small">HR will be notified that you have accepted the offer.</span>
                 </label>
 
                 <input type="radio" class="btn-check" name="response"
@@ -108,7 +108,7 @@ include '../../includes/header.php';
 
                 <label class="btn btn-outline-secondary text-start w-100 p-3 mb-2" for="respDecline">
                     <strong class="d-block">Decline the offer</strong>
-                    <span class="d-block small">HR will be told you do not want the role.</span>
+                    <span class="d-block small">HR will be notified that you have declined the offer.</span>
                 </label>
             </div>
 
@@ -223,9 +223,9 @@ include '../../includes/header.php';
             const isInterview = app.stage === <?php echo json_encode(AppConstants::APPLICATION_STATUS['INTERVIEW']); ?>;
 
             const respondButton = isOffered ?
-                `<button type="button" class="btn btn-outline-secondary btn-sm"
+                `<button type="button" class="btn btn-danger btn-sm"
                         onclick="openRespond(${app.id})">
-                        Respond
+                        + Respond
                 </button>` :
                 '';
 

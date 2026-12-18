@@ -452,7 +452,11 @@ include '../../includes/header.php';
 
         document.getElementById('openChangeStageModalBtn').disabled = isTerminalStage || !hasNextStage;
 
-        let TERMINAL_STAGES_FOR_REJECT = new Set([...TERMINAL_STAGES, getApplicationStageKey(APPLICATION_STATUS['OFFER_REJECTED'], true)]);
+        let TERMINAL_STAGES_FOR_REJECT = new Set([
+            ...TERMINAL_STAGES,
+            getApplicationStageKey(APPLICATION_STATUS['OFFER_REJECTED'], true),
+            getApplicationStageKey(APPLICATION_STATUS['OFFER_ACCEPTED'], true)
+        ]);
         const isTerminalRejectStage = TERMINAL_STAGES_FOR_REJECT.has(currentStage);
         document.getElementById('openRejectModalBtn').disabled = isTerminalRejectStage;
 
