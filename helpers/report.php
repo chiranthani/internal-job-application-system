@@ -69,8 +69,6 @@ function employeesReport(PDO $pdo): array
 
     return [
         'title'       => 'Employees',
-        'icon'        => 'fa-users',
-        'description' => 'Employee accounts: who is registered, their type and status, and growth over time.',
         'from'  => 'employees e',
         'date'  => 'e.created_at',
         'order' => 'e.created_at DESC, e.id DESC',
@@ -106,20 +104,20 @@ function employeesReport(PDO $pdo): array
 function applicationsReport(PDO $pdo): array
 {
     $jobOptions   = loadOptions($pdo, 'SELECT id, title FROM jobs ORDER BY title');
+    $departmentOptions   = loadOptions($pdo, 'SELECT id, name FROM departments ORDER BY name');
     $stageOptions = optionsFromList(AppConstants::APPLICATION_STATUS);
 
     return [
-        'title'       => 'Applications',
-        'icon'        => 'fa-file-lines',
-        'description' => 'Every job application with the applicant, job and current stage, so you can see volume and where candidates are.',
+        'title' => 'Applications',
         'from'  => 'applications a
                     JOIN jobs j      ON j.id = a.job_id
-                    JOIN employees e ON e.id = a.applicant_id',
+                    JOIN employees e ON e.id = a.applicant_id
+                    JOIN departments d ON d.id = j.department_id',
         'date'  => 'a.applied_at',
         'order' => 'a.applied_at DESC, a.id DESC',
         'filters' => [
-            'q'     => ['label' => 'Search', 'type' => 'text', 'cols' => ['e.first_name', 'e.email', 'j.title'], 'w' => 4],
-            'job'   => ['label' => 'Job',    'type' => 'select', 'col' => 'a.job_id',        'options' => $jobOptions],
+            'department' => ['label' => 'Department',    'type' => 'select', 'col' => 'j.department_id', 'options' => $departmentOptions],
+            'job'   => ['label' => 'Job',    'type' => 'select', 'col' => 'a.job_id', 'options' => $jobOptions],
             'stage' => ['label' => 'Stage',  'type' => 'select', 'col' => 'a.current_stage', 'options' => $stageOptions],
         ],
         'stats' => [
@@ -134,6 +132,7 @@ function applicationsReport(PDO $pdo): array
             ['#',         'a.id'],
             ['Applicant', 'e.first_name'],
             ['Email',     'e.email'],
+            ['Department', 'd.name'],
             ['Job',       'j.title'],
             ['Stage',     "COALESCE(a.current_stage, '-')"],
             ['Applied',   'a.applied_at', 'fmt' => 'formatDate'],
@@ -151,9 +150,7 @@ function jobsReport(PDO $pdo): array
     $hasApplications = 'EXISTS(SELECT 1 FROM applications x WHERE x.job_id = j.id)';
 
     return [
-        'title'       => 'Jobs',
-        'icon'        => 'fa-briefcase',
-        'description' => 'Job postings with status and number of applications received, to spot roles that are open, popular or getting no response.',
+        'title' => 'Jobs',
         'from'  => 'jobs j',
         'date'  => 'j.created_at',
         'order' => 'j.created_at DESC, j.id DESC',
@@ -234,7 +231,10 @@ function readFilterValue(array $filter, $raw): string
 {
     $value = trim((string)$raw);
 
-    if ($filter['type'] === 'select' && !array_key_exists($value, $filter['options'])) {
+    // Convert URL-encoded plus signs to spaces if still present
+    $value = str_replace('+', ' ', $value);
+
+    if ($filter['type'] === 'select' && !in_array($value, $filter['options'], true)) {
         return '';
     }
     return $value;

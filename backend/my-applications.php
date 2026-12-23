@@ -94,7 +94,7 @@ try {
         $application['stage_label'] = [$application['stage']];
         $application['history'] = $historyByApplication[$application['id']] ?? [];
 
-        if ($stage === $statuses['APPLIED'] || $stage === $statuses['IN_REVIEW']) {
+        if ($stage === $statuses['APPLIED']) {
             $stats['pending_review']++;
         }
 

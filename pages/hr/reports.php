@@ -79,12 +79,6 @@ $exportUrl = '?' . http_build_query($baseQuery + ['export' => 'csv']);
                     </select>
                     <noscript><button type="submit" class="btn btn-primary btn-sm mt-2">Load report</button></noscript>
                 </div>
-                <div class="col-12 col-md-8">
-                    <p class="text-muted mb-0">
-                        <i class="fa-solid <?php echo e($rep['icon']); ?> me-1"></i>
-                        <?php echo e($rep['description']); ?>
-                    </p>
-                </div>
             </div>
         </div>
     </form>
@@ -102,7 +96,7 @@ $exportUrl = '?' . http_build_query($baseQuery + ['export' => 'csv']);
                             <select class="form-select" id="f_<?php echo e($k); ?>" name="<?php echo e($k); ?>">
                                 <option value="">All</option>
                                 <?php foreach ($f['options'] as $ov => $ol): ?>
-                                    <option value="<?php echo e($ov); ?>" <?php echo (string)$d['vals'][$k] === (string)$ov ? 'selected' : ''; ?>>
+                                    <option value="<?php echo e($ol); ?>" <?php echo (string)($d['vals'][$k] ?? '') === (string)$ol ? 'selected' : ''; ?>>
                                         <?php echo e($ol); ?>
                                     </option>
                                 <?php endforeach; ?>
