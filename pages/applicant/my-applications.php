@@ -9,15 +9,12 @@ include '../../includes/header.php';
 
 <main class="container-fluid px-3 px-md-4 py-4">
 
-    <!-- Heading -->
     <h3 class="fw-semibold mb-1">My Applications</h3>
     <p class="text-secondary mb-4">Keep track of your applications and next steps.</p>
 
     <div id="pageMessage" class="alert d-none" role="alert"></div>
 
-    <!-- Stat cards -->
     <div class="row g-3 mb-4">
-
         <div class="col-6 col-lg-3">
             <div class="card dashboard-stat-card h-100">
                 <div class="card-body">
@@ -87,7 +84,6 @@ include '../../includes/header.php';
 <div class="modal fade" id="respondModal" tabindex="-1" aria-labelledby="respondTitle" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <form class="modal-content" id="respondForm" novalidate>
-
             <div class="modal-header border-0 pb-0">
                 <h5 class="modal-title fw-semibold" id="respondTitle">Respond to Job Offer</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -95,22 +91,25 @@ include '../../includes/header.php';
 
             <div class="modal-body">
                 <p class="small text-secondary pb-3 border-bottom">
-                    Position : Engineer
+                    Position: <strong id="respondJobTitle">Loading...</strong>
                 </p>
+                <div id="respondError" class="alert alert-danger d-none" role="alert"></div>
 
-                <input type="radio" class="btn-check" name="response" id="respAccept" value="accepted" autocomplete="off">
+                <input type="radio" class="btn-check" name="response"
+                    id="respAccept" value="<?php echo AppConstants::OFFER_RESPONSE['ACCEPTED']; ?>" autocomplete="off">
+
                 <label class="btn btn-outline-primary text-start w-100 p-3 mb-2" for="respAccept">
                     <strong class="d-block">Accept the offer</strong>
-                    <span class="d-block small">HR will be told you want the role.</span>
+                    <span class="d-block small">HR will be notified that you have accepted the offer.</span>
                 </label>
 
-                <input type="radio" class="btn-check" name="response" id="respDecline" value="declined" autocomplete="off">
+                <input type="radio" class="btn-check" name="response"
+                    id="respDecline" value="<?php echo AppConstants::OFFER_RESPONSE['REJECTED']; ?>" autocomplete="off">
+
                 <label class="btn btn-outline-secondary text-start w-100 p-3 mb-2" for="respDecline">
                     <strong class="d-block">Decline the offer</strong>
-                    <span class="d-block small">HR will close this application.</span>
+                    <span class="d-block small">HR will be notified that you have declined the offer.</span>
                 </label>
-
-
             </div>
 
             <div class="modal-footer border-0">
@@ -126,7 +125,9 @@ include '../../includes/header.php';
 </div>
 <script>
     const BASE_URL = <?php echo json_encode(BaseConfig::$BASE_URL); ?>;
-    const LIST_API = BASE_URL + 'api/my-applications.php';
+    const LIST_API = BASE_URL + 'backend/my-applications.php';
+    const RESPOND_API = BASE_URL + 'backend/respond-to-job-offer.php';
+    const APPLICATION_STATUS = <?= json_encode(AppConstants::APPLICATION_STATUS) ?>;
 
     document.addEventListener('DOMContentLoaded', function() {
 
@@ -147,15 +148,26 @@ include '../../includes/header.php';
             return node;
         }
 
-        function formatDate(value) {
+        function formatDate(value, time = false) {
             const date = new Date(String(value).replace(' ', 'T'));
-            return isNaN(date) ?
-                String(value ?? '-') :
-                date.toLocaleDateString('en-US', {
-                    month: 'short',
-                    day: 'numeric',
-                    year: 'numeric'
-                });
+
+            if (isNaN(date.getTime())) {
+                return String(value ?? '-');
+            }
+
+            const options = {
+                month: 'short',
+                day: 'numeric',
+                year: 'numeric'
+            };
+
+            if (time) {
+                options.hour = '2-digit';
+                options.minute = '2-digit';
+                options.hour12 = true;
+            }
+
+            return date.toLocaleString('en-US', options);
         }
 
         function showMessage(text, type = 'danger') {
@@ -208,17 +220,33 @@ include '../../includes/header.php';
 
             const isOffered = app.stage === <?php echo json_encode(AppConstants::APPLICATION_STATUS['OFFERED']); ?>;
 
+            const isInterview = app.stage === <?php echo json_encode(AppConstants::APPLICATION_STATUS['INTERVIEW']); ?>;
+
             const respondButton = isOffered ?
-                `<button type="button" class="btn btn-outline-secondary btn-sm"
+                `<button type="button" class="btn btn-danger btn-sm"
                         onclick="openRespond(${app.id})">
-                        Respond
+                        + Respond
                 </button>` :
                 '';
 
-
             const badge = statusBadge(app.stage, app.stage_label, app.offer_response);
 
-            // create application history
+            let interviewHTML = '';
+            if (isInterview && app.interview_datetime) {
+
+                const interviewDate = new Date(app.interview_datetime.replace(' ', 'T'));
+                const now = new Date();
+                const isFuture = interviewDate >= now;
+                const interviewColor = isFuture ? 'text-success' : 'text-danger';
+                const interviewIcon = isFuture ? 'fa-calendar-check' : 'fa-calendar-xmark';
+
+                interviewHTML = `
+                    <div class="small ${interviewColor} fw-semibold mt-2">
+                        <i class="fa-solid ${interviewIcon} me-1"></i>
+                        Interview: ${formatDate(app.interview_datetime,true)}
+                    </div>
+                `;
+            }
             let historyHTML = '';
 
             if (app.history && app.history.length > 0) {
@@ -253,6 +281,8 @@ include '../../includes/header.php';
                                 <div class="small text-secondary mb-2">
                                     Applied on ${formatDate(app.applied_at)}
                                 </div>
+
+                                ${interviewHTML}
 
                                 <span class="badge bg-primary-subtle text-primary-emphasis">
                                     ${app.employment_type || '-'}
@@ -347,18 +377,100 @@ include '../../includes/header.php';
         }
 
         function openRespond(applicationId) {
-
+            
             const app = applications.find(function(item) {
-                return item.id == applicationId;
+                return String(item.id) === String(applicationId);
             });
 
-            if (!app) return;
+            if (!app || app.stage !== APPLICATION_STATUS['OFFERED']) {
+                return;
+            }
 
             respondingId = app.id;
-        
+
+            document.getElementById('respondJobTitle').textContent = app.job_title;
+            document.getElementById('respondError').classList.add('d-none');
+            document.getElementById('respondError').textContent = '';
+
+            document.querySelectorAll('input[name="response"]').forEach(function(input) {
+                input.checked = false;
+            });
+
+            const submitButton = document.getElementById('respondSubmit');
+            submitButton.disabled = false;
+            submitButton.textContent = 'Submit';
+
             respondModal.show();
         }
+
         window.openRespond = openRespond;
+
+
+        document.getElementById('respondForm').addEventListener('submit', async function(event) {
+            event.preventDefault();
+
+            const selectedResponse = document.querySelector('input[name="response"]:checked');
+            const errorEl = document.getElementById('respondError');
+            const submitButton = document.getElementById('respondSubmit');
+
+            errorEl.classList.add('d-none');
+            errorEl.textContent = '';
+
+            if (!respondingId) {
+                errorEl.textContent = 'Invalid application selected.';
+                errorEl.classList.remove('d-none');
+                return;
+            }
+
+            if (!selectedResponse) {
+                errorEl.textContent = 'Please select Accept or Decline.';
+                errorEl.classList.remove('d-none');
+                return;
+            }
+
+            const responseValue = selectedResponse.value;
+
+            submitButton.disabled = true;
+            submitButton.textContent = 'Submitting...';
+
+            try {
+                const response = await fetch(RESPOND_API, {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        application_id: respondingId,
+                        response: responseValue
+                    })
+                });
+
+                const result = await response.json();
+
+                if (!response.ok || !result.success) {
+                    throw new Error(result.message || 'Unable to submit your response.');
+                }
+
+                respondModal.hide();
+                showMessage(result.message || 'Your response has been submitted successfully.', 'success');
+
+                respondingId = null;
+
+                await loadApplications();
+
+            } catch (error) {
+                console.error('Job offer response error:', error);
+
+                errorEl.textContent = error.message || 'Something went wrong. Please try again.';
+                errorEl.classList.remove('d-none');
+
+            } finally {
+                submitButton.disabled = false;
+                submitButton.textContent = 'Submit';
+            }
+        });
 
         loadApplications();
     });

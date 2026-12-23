@@ -31,6 +31,7 @@ try {
             a.job_id,
             a.current_stage AS stage,
             a.applied_at,
+            a.interview_datetime,
             a.offer_response,
             j.title AS job_title,
             j.employment_type
@@ -93,7 +94,7 @@ try {
         $application['stage_label'] = [$application['stage']];
         $application['history'] = $historyByApplication[$application['id']] ?? [];
 
-        if ($stage === $statuses['APPLIED'] || $stage === $statuses['IN_REVIEW']) {
+        if ($stage === $statuses['APPLIED']) {
             $stats['pending_review']++;
         }
 

@@ -1,6 +1,6 @@
 (function () {
 
-    const API_URL = BASE_URL + 'api/hr-dashboard.php';
+    const API_URL = BASE_URL + 'backend/hr-dashboard.php';
     const JOB_FORM_URL = BASE_URL + 'pages/hr/job.php';
     const APPLICATIONS_URL = BASE_URL + 'pages/hr/applications.php';
 

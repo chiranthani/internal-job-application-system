@@ -11,6 +11,13 @@
     font-weight: 600;
 }
 
+@media (max-width: 991.98px) {
+    .navbar-actions {
+        padding-top: 1rem;
+        border-top: 1px solid #dfe5ee;
+    }
+}
+
 .overview-content {
     padding: 30px 38px;
 }

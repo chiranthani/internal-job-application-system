@@ -7,6 +7,7 @@ require_once __DIR__ . "/response.php";
 require_once __DIR__ . "/../config/constants.php";
 require_once __DIR__ . "/../includes/logger.php";
 require_once __DIR__ . "/../helpers/stage-history.php";
+require_once __DIR__ . "/../helpers/notifications.php";
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
@@ -66,7 +67,7 @@ try {
         apiError("Invalid resume file. Please upload a valid PDF.", 400);
     }
 
-    $jobStmt = $pdo->prepare("SELECT id, status, closing_date
+    $jobStmt = $pdo->prepare("SELECT id, status, closing_date, posted_by,title
         FROM jobs
         WHERE id = :job_id AND deleted_at IS NULL AND status = :published_status
         LIMIT 1
@@ -150,6 +151,12 @@ try {
 
         $applicationId = $pdo->lastInsertId();
         storeStageHistory($pdo, $applicationId, AppConstants::APPLICATION_STATUS["APPLIED"], null, $userId);
+
+        // send notification
+        $full_name = $_SESSION['employee']['name'];
+        createNotification($pdo,$job['posted_by'],$userId,$applicationId,AppConstants::NOTIFICATION_TYPES['0'],
+            "New application received for '{$job['title']}' from {$full_name}.","New Application");
+        
         
         $pdo->commit();
 

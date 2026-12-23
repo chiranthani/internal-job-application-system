@@ -171,7 +171,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     const BASE_URL = <?php echo json_encode(BaseConfig::$BASE_URL); ?>;
 
-    const API_URL = BASE_URL + 'api/job-list.php';
+    const API_URL = BASE_URL + 'backend/job-list.php';
     const JOB_FORM_URL = BASE_URL + 'pages/hr/job.php';
     const APPLICATIONS_URL = BASE_URL + 'pages/hr/applications.php';
 
@@ -416,7 +416,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         try {
-            const response = await fetch(BASE_URL + 'api/job-delete.php', {
+            const response = await fetch(BASE_URL + 'backend/job-delete.php', {
                 method: 'POST',
                 credentials: 'same-origin',
                 headers: {

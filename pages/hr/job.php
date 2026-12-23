@@ -221,9 +221,9 @@ const JOB_STATUS = {
 const JOB_ID = document.getElementById('jobId').value;
 
 const API = {
-    departments: BASE_URL + 'api/departments.php',
-    getJob: BASE_URL + 'api/get-job.php',
-    saveJob: BASE_URL + 'api/save-job.php'
+    departments: BASE_URL + 'backend/departments.php',
+    getJob: BASE_URL + 'backend/get-job.php',
+    saveJob: BASE_URL + 'backend/save-job.php'
 };
 
 const form = document.getElementById('jobForm');
@@ -410,7 +410,7 @@ function validateForm(isPublish) {
     }
 
     if (!isValid) {
-        showMessage('Please complete all required fields correctly.');
+        showMessage('Please complete all required fields before publishing.');
     }
 
     return isValid;

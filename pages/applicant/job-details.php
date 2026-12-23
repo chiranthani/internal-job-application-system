@@ -62,12 +62,6 @@ include '../../includes/header.php';
 
                                 <hr class="text-muted opacity-25">
 
-                                <div class="d-flex align-items-center justify-content-between mb-3">
-                                    <span class="text-muted small fw-medium">Application Status</span>
-                                    <span class="badge bg-secondary-subtle text-secondary px-3 py-2"
-                                        id="appliedStatus"></span>
-                                </div>
-
                                 <div class="alert alert-success border-0 bg-success-subtle rounded-3 mb-4">
                                     <div class="d-flex align-items-start">
                                         <i class="fa-solid fa-info-circle text-success me-2 mt-1"></i>
@@ -134,8 +128,8 @@ include '../../includes/header.php';
 document.addEventListener('DOMContentLoaded', function () {
 
     const BASE_URL = <?php echo json_encode(BaseConfig::$BASE_URL); ?>;
-    const JOB_API = BASE_URL + 'api/get-job.php';  
-    const APPLY_API = BASE_URL + 'api/apply.php';
+    const JOB_API = BASE_URL + 'backend/get-job.php';  
+    const APPLY_API = BASE_URL + 'backend/apply.php';
     const MY_APPLICATIONS_URL = BASE_URL + 'pages/applicant/my-applications.php';
     const MAX_FILE_SIZE = 5 * 1024 * 1024;
 
@@ -209,7 +203,6 @@ document.addEventListener('DOMContentLoaded', function () {
         if (job.has_applied === true || job.has_applied == 1 || job.application) {
             applyForm.classList.add('d-none');
             appliedBox.classList.remove('d-none');
-            document.getElementById('appliedStatus').textContent = job.application?.status || 'Applied';
 
         } else {
             appliedBox.classList.add('d-none');

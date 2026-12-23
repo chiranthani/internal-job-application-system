@@ -190,7 +190,7 @@ include '../../includes/header.php';
 
         const BASE_URL = <?php echo json_encode(BaseConfig::$BASE_URL); ?>;
 
-        const JOB_VACANCIES_API_URL = BASE_URL + 'api/job-vacancies.php';
+        const JOB_VACANCIES_API_URL = BASE_URL + 'backend/job-vacancies.php';
         const JOB_DETAILS_URL = BASE_URL + 'pages/applicant/job-details.php';
 
         const jobList = document.getElementById('jobList');

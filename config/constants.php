@@ -40,4 +40,49 @@ class AppConstants {
     ];
   
 
+    // Application stage transitions
+    const APPLICATION_STAGE_TRANSITIONS = [
+
+        'APPLIED' => [
+            'IN_REVIEW',
+            'REJECTED'
+        ],
+        'IN_REVIEW' => [
+            'INTERVIEW',
+            'REJECTED'
+        ],
+        'INTERVIEW' => [
+            'INTERVIEW',
+            'OFFERED',
+            'REJECTED'
+        ],
+        'OFFERED' => [
+            'OFFER_ACCEPTED',
+            'OFFER_REJECTED'
+        ],
+        'OFFER_ACCEPTED' => [
+            'HIRED',
+            'WITHDRAWN',
+        ],
+        'OFFER_REJECTED' => ['WITHDRAWN'],
+        'HIRED' => [],
+        'REJECTED' => [],
+        'WITHDRAWN' => []
+
+    ];
+
+    const TERMINAL_APPLICATION_STAGES = [
+        'REJECTED',
+        'WITHDRAWN',
+        'HIRED'
+    ];
+
+    const NOTIFICATION_TYPES = [
+        'NEW_APPLICATION',
+        'INTERVIEW_SCHEDULED',
+        'OFFER_MADE',
+        'OFFER_ACCEPTED',
+        'OFFER_REJECTED',
+        'JOB_VACANCY'
+    ];
 }

@@ -24,6 +24,6 @@ foreach ($ACCESS_RULES as $path => $roles) {
 
 
 if (!$allowed) {
-    header("Location: " . BaseConfig::$BASE_URL . "access-denied.php");
+    header("Location: " . BaseConfig::$BASE_URL . "pages/access-denied.php");
     exit();
 }
