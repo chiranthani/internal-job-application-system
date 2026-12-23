@@ -105,7 +105,7 @@ function applicationsReport(PDO $pdo): array
 {
     $jobOptions   = loadOptions($pdo, 'SELECT id, title FROM jobs ORDER BY title');
     $departmentOptions   = loadOptions($pdo, 'SELECT id, name FROM departments ORDER BY name');
-    $stageOptions = optionsFromList(AppConstants::APPLICATION_STATUS);
+    $stageOptions = optionsFromList(array_values(AppConstants::APPLICATION_STATUS));
 
     return [
         'title' => 'Applications',
@@ -151,7 +151,7 @@ function jobsReport(PDO $pdo): array
 
     return [
         'title' => 'Jobs',
-        'from'  => 'jobs j',
+        'from'  => 'jobs j JOIN departments d ON d.id = j.department_id',
         'date'  => 'j.created_at',
         'order' => 'j.created_at DESC, j.id DESC',
 
@@ -172,6 +172,9 @@ function jobsReport(PDO $pdo): array
         'columns' => [
             ['#',     'j.id'],
             ['Title', 'j.title'],
+            ['Employment Type', 'j.employment_type'],
+            ['Closing Date', 'j.closing_date'],
+            ['Department', 'd.name'],
             ['Status', 'j.status', 'badge' => fn($v) => $v === $published ? 'bg-success' : 'bg-secondary'],
             ['Applications', '(SELECT COUNT(*) FROM applications x WHERE x.job_id = j.id)'],
             ['Posted', 'j.created_at', 'fmt' => 'formatDate'],
@@ -226,7 +229,7 @@ function buildWhere(array $report, array $get, bool $withDates): array
     return [$conditions, $params, $values];
 }
 
-/** Cleans one submitted value. A dropdown value that is not in its list is ignored. */
+/** Cleans one submitted value. A dropdown value that is not one of its keys is ignored. */
 function readFilterValue(array $filter, $raw): string
 {
     $value = trim((string)$raw);
@@ -234,7 +237,7 @@ function readFilterValue(array $filter, $raw): string
     // Convert URL-encoded plus signs to spaces if still present
     $value = str_replace('+', ' ', $value);
 
-    if ($filter['type'] === 'select' && !in_array($value, $filter['options'], true)) {
+    if ($filter['type'] === 'select' && !array_key_exists($value, $filter['options'])) {
         return '';
     }
     return $value;
@@ -374,8 +377,8 @@ function runReport(PDO $pdo, array $rep, array $get, bool $exporting): array
     return $d;
 }
 
-/** Streams the report rows as a CSV download and stops the script. */
-function exportCsv(string $key, array $head, array $rows): void
+/** Streams report details, applied filters, and rows as a CSV download. */
+function exportCsv(string $key, string $title, array $filters, array $head, array $rows): void
 {
 
     while (ob_get_level()) { ob_end_clean(); }   // drop anything already buffered
@@ -385,6 +388,17 @@ function exportCsv(string $key, array $head, array $rows): void
 
     $out = fopen('php://output', 'w');
     fwrite($out, "\xEF\xBB\xBF"); // UTF-8 BOM so Excel reads it correctly
+    fputcsv($out, ['Report', csvSafe($title)], ',', '"', '\\');
+    fputcsv($out, ['Generated', date('Y-m-d H:i:s')], ',', '"', '\\');
+    fputcsv($out, ['Filter', 'Selected value'], ',', '"', '\\');
+    if ($filters) {
+        foreach ($filters as [$label, $value]) {
+            fputcsv($out, [csvSafe($label), csvSafe($value)], ',', '"', '\\');
+        }
+    } else {
+        fputcsv($out, ['Filters', 'None'], ',', '"', '\\');
+    }
+    fputcsv($out, [], ',', '"', '\\');
     fputcsv($out, $head, ',', '"', '\\');
     foreach ($rows as $line) {
         fputcsv($out, array_map(fn($cell) => csvSafe($cell[0]), $line), ',', '"', '\\');

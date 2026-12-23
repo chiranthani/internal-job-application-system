@@ -8,11 +8,13 @@ START TRANSACTION;
 
 INSERT INTO departments (id, name, location, status) VALUES
     (1, 'Technology', 'Colombo', 1),
-    (2, 'Human Resources', 'Colombo', 1);
+    (2, 'Human Resources', 'Colombo', 1),
+    (3, 'IT Support','Colombo', 1);
 
 INSERT INTO positions (id, position_name, department_id, description, status) VALUES
     (1, 'Software Developer', 1, 'Build and maintain company software.', 1),
-    (2, 'HR Administrator', 2, 'Support recruitment and employee administration.', 1);
+    (2, 'HR Administrator', 2, 'Support recruitment and employee administration.', 1),
+    (3, 'IT Support Manager', 3, 'Manages IT support operations and support teams.', 1);
 
 -- Demo password for all three accounts: DemoPass123!
 -- Passwords are stored as hashes, as required by password_verify().
@@ -23,17 +25,17 @@ INSERT INTO employees (
     (
         1, 'Taylor', 'HR', 'hr.admin@example.test', NULL,
         '$2y$10$QgAiunhfIB4OkCiv/rZ/Fu/mDSnck6zDs78OKD6aeFPC8Kn9XmtRu',
-        1, 2, 2, '2026-01-15', 1
+        1, 2, 2, '2024-01-15', 1
     ),
     (
         2, 'Alex', 'Applicant', 'alex.applicant@example.test', NULL,
         '$2y$10$QgAiunhfIB4OkCiv/rZ/Fu/mDSnck6zDs78OKD6aeFPC8Kn9XmtRu',
-        2, NULL, NULL, NULL, 1
+        2, 1, 1, '2025-08-04', 1
     ),
     (
         3, 'Jamie', 'Applicant', 'jamie.applicant@example.test', NULL,
         '$2y$10$QgAiunhfIB4OkCiv/rZ/Fu/mDSnck6zDs78OKD6aeFPC8Kn9XmtRu',
-        2, NULL, NULL, NULL, 1
+        2, 1, 1, '2025-02-03', 1
     );
 
 INSERT INTO jobs (
@@ -51,9 +53,9 @@ INSERT INTO jobs (
         'Internship', '2027-06-30', 1, 'PUBLISHED', 1, 1
     ),
     (
-        3, 'HR Assistant',
-        'Support the HR team with recruitment tasks.',
-        'Part-Time', '2027-06-30', 1, 'DRAFT', 2, 1
+        3, 'IT Support Engineer',
+        'We are looking for a responsible and customer-focused IT Support Engineer to provide technical assistance to employees and maintain the organisation IT infrastructure. The candidate will handle technical issues, troubleshoot hardware and software problems, and ensure smooth day-to-day IT operations.',
+        'Part-Time', '2027-06-30', 1, 'DRAFT', 3, 1
     );
 
 

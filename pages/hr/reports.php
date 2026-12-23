@@ -30,7 +30,19 @@ if ($exporting) {
         http_response_code(500);
         exit('Export failed. Please try again later.');
     }
-    exportCsv($key, $d['head'], $d['rows']);
+    $exportFilters = [];
+    foreach ($rep['filters'] as $name => $filter) {
+        $value = $d['vals'][$name] ?? '';
+        $displayValue = $value === ''
+            ? 'All'
+            : ($filter['type'] === 'select' ? ($filter['options'][$value] ?? $value) : $value);
+        $exportFilters[] = [$filter['label'], $displayValue];
+    }
+    foreach (['from' => 'From', 'to' => 'To'] as $name => $label) {
+        $exportFilters[] = [$label, ($d['vals'][$name] ?? '') !== '' ? $d['vals'][$name] : 'All'];
+    }
+
+    exportCsv($key, $rep['title'], $exportFilters, $d['head'], $d['rows']);
 }
 
 // URLs used by the view
@@ -82,7 +94,7 @@ $exportUrl = '?' . http_build_query($baseQuery + ['export' => 'csv']);
             </div>
         </div>
     </form>
-    <form method="GET" class="card shadow-sm mb-4 no-print">
+    <form method="GET" class="card shadow-sm mb-4 no-print" id="reportFilterForm">
         <input type="hidden" name="report" value="<?php echo e($key); ?>">
         <div class="card-body">
             <div class="row g-3 align-items-end">
@@ -96,7 +108,7 @@ $exportUrl = '?' . http_build_query($baseQuery + ['export' => 'csv']);
                             <select class="form-select" id="f_<?php echo e($k); ?>" name="<?php echo e($k); ?>">
                                 <option value="">All</option>
                                 <?php foreach ($f['options'] as $ov => $ol): ?>
-                                    <option value="<?php echo e($ol); ?>" <?php echo (string)($d['vals'][$k] ?? '') === (string)$ol ? 'selected' : ''; ?>>
+                                    <option value="<?php echo e($ov); ?>" <?php echo (string)($d['vals'][$k] ?? '') === (string)$ov ? 'selected' : ''; ?>>
                                         <?php echo e($ol); ?>
                                     </option>
                                 <?php endforeach; ?>
@@ -244,10 +256,10 @@ $exportUrl = '?' . http_build_query($baseQuery + ['export' => 'csv']);
     var btn = document.getElementById('exportBtn');
     if (!btn) return;
 
+    var filterForm = document.getElementById('reportFilterForm');
     var text    = document.getElementById('exportText');
     var spinner = document.getElementById('exportSpinner');
     var icon    = document.getElementById('exportIcon');
-    var url     = btn.getAttribute('href');
 
     function setLoading(on) {
         btn.classList.toggle('disabled', on);
@@ -263,7 +275,14 @@ $exportUrl = '?' . http_build_query($baseQuery + ['export' => 'csv']);
 
         setLoading(true);
         try {
-            var response = await fetch(url, { credentials: 'same-origin' });
+            var exportUrl = new URL(btn.getAttribute('href'), window.location.href);
+            if (filterForm) {
+                var params = new URLSearchParams(new FormData(filterForm));
+                params.set('export', 'csv');
+                exportUrl.search = params.toString();
+            }
+
+            var response = await fetch(exportUrl.toString(), { credentials: 'same-origin' });
             var type = response.headers.get('Content-Type') || '';
 
             // If the server sent an error page instead of a CSV file, stop here
