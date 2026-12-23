@@ -100,7 +100,7 @@ include '../../includes/header.php';
 
                 <label class="btn btn-outline-primary text-start w-100 p-3 mb-2" for="respAccept">
                     <strong class="d-block">Accept the offer</strong>
-                    <span class="d-block small">HR will be told you want the role.</span>
+                    <span class="d-block small">HR will be notified that you have accepted the offer.</span>
                 </label>
 
                 <input type="radio" class="btn-check" name="response"
@@ -108,7 +108,7 @@ include '../../includes/header.php';
 
                 <label class="btn btn-outline-secondary text-start w-100 p-3 mb-2" for="respDecline">
                     <strong class="d-block">Decline the offer</strong>
-                    <span class="d-block small">HR will be told you do not want the role.</span>
+                    <span class="d-block small">HR will be notified that you have declined the offer.</span>
                 </label>
             </div>
 
@@ -148,15 +148,26 @@ include '../../includes/header.php';
             return node;
         }
 
-        function formatDate(value) {
+        function formatDate(value, time = false) {
             const date = new Date(String(value).replace(' ', 'T'));
-            return isNaN(date) ?
-                String(value ?? '-') :
-                date.toLocaleDateString('en-US', {
-                    month: 'short',
-                    day: 'numeric',
-                    year: 'numeric'
-                });
+
+            if (isNaN(date.getTime())) {
+                return String(value ?? '-');
+            }
+
+            const options = {
+                month: 'short',
+                day: 'numeric',
+                year: 'numeric'
+            };
+
+            if (time) {
+                options.hour = '2-digit';
+                options.minute = '2-digit';
+                options.hour12 = true;
+            }
+
+            return date.toLocaleString('en-US', options);
         }
 
         function showMessage(text, type = 'danger') {
@@ -212,9 +223,9 @@ include '../../includes/header.php';
             const isInterview = app.stage === <?php echo json_encode(AppConstants::APPLICATION_STATUS['INTERVIEW']); ?>;
 
             const respondButton = isOffered ?
-                `<button type="button" class="btn btn-outline-secondary btn-sm"
+                `<button type="button" class="btn btn-danger btn-sm"
                         onclick="openRespond(${app.id})">
-                        Respond
+                        + Respond
                 </button>` :
                 '';
 
@@ -232,7 +243,7 @@ include '../../includes/header.php';
                 interviewHTML = `
                     <div class="small ${interviewColor} fw-semibold mt-2">
                         <i class="fa-solid ${interviewIcon} me-1"></i>
-                        Interview: ${formatDate(app.interview_datetime)}
+                        Interview: ${formatDate(app.interview_datetime,true)}
                     </div>
                 `;
             }
@@ -366,7 +377,7 @@ include '../../includes/header.php';
         }
 
         function openRespond(applicationId) {
-            console.log('openRespond called with applicationId:', applicationId);
+            
             const app = applications.find(function(item) {
                 return String(item.id) === String(applicationId);
             });

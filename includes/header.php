@@ -106,7 +106,7 @@ $profileInitial = strtoupper(mb_substr(trim($username), 0, 1));
  
                             <!-- Notification Dropdown -->
                             <div
-                                class="dropdown-menu dropdown-menu-end shadow border-0 p-0 mt-2"
+                                class="dropdown-menu dropdown-menu-start dropdown-menu-lg-end shadow border-0 p-0 mt-2"
                                 id="notificationDropdown"
                                 style="width: 320px;"
                             >
@@ -154,7 +154,7 @@ $profileInitial = strtoupper(mb_substr(trim($username), 0, 1));
                                     <?php echo htmlspecialchars($username); ?>
                                 </span>
                             </button>
-                            <ul class="dropdown-menu dropdown-menu-start shadow border-0 mt-2" aria-labelledby="profileMenuButton">
+                            <ul class="dropdown-menu dropdown-menu-start dropdown-menu-lg-end shadow border-0 mt-2" aria-labelledby="profileMenuButton">
                                 <li>
                                     <a class="dropdown-item" href="<?php echo BaseConfig::$BASE_URL; ?>pages/change-password.php">
                                         <i class="fa-solid fa-key me-2 text-secondary"></i>

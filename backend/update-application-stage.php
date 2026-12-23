@@ -112,25 +112,28 @@ try {
 
     $updateStmt->execute([':current_stage' => $newStage, ':interview_datetime' => $interviewDateTime, ':id' => $applicationId]);
 
+    $updatedStage = "";
     // if updated, store it in stage history as well
     if ($newStage === $previousStage) {
-        $newStage = $newStage . " - updated";
+        $updatedStage = $newStage . " - updated";
     }
 
 
-    if (!storeStageHistory($pdo,$applicationId,$newStage,$remark,$changedBy)) {
+    if (!storeStageHistory($pdo,$applicationId,$updatedStage ? $updatedStage:$newStage,$remark,$changedBy)) {
         $pdo->rollBack();
         apiError('Failed to store stage history.', 500);
     }
 
     // send notification to applicant
     $candidateId = (int) $application['applicant_id'];
-    if ($newStage == AppConstants::APPLICATION_STATUS['INTERVIEW']) {
+    
+    if($newStage == AppConstants::APPLICATION_STATUS['INTERVIEW'] && !empty($updatedStage)){
+            createNotification($pdo,$candidateId,$changedBy,$applicationId,AppConstants::NOTIFICATION_TYPES['1'],
+            "Your interview schedule has been updated for the position of '{$application['title']}'.","Interview Schedule Updated");
+    }else if($newStage == AppConstants::APPLICATION_STATUS['INTERVIEW']) {
             createNotification($pdo,$candidateId,$changedBy,$applicationId,AppConstants::NOTIFICATION_TYPES['1'],
             "You have been shortlisted for an interview for the position of '{$application['title']}'.","Interview Scheduled");
-    }
-
-    if ($newStage == AppConstants::APPLICATION_STATUS['OFFERED']) {
+    }else if($newStage == AppConstants::APPLICATION_STATUS['OFFERED']) {
             createNotification($pdo,$candidateId,$changedBy,$applicationId,AppConstants::NOTIFICATION_TYPES['2'],
                 "An offer has been made for the position of '{$application['title']}'. Check My Applications to review the offer."
                 ,"Offer Made");

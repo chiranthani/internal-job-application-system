@@ -227,6 +227,7 @@ include '../../includes/header.php';
                         type="datetime-local"
                         class="form-control"
                         id="interviewDateTime"
+                        min="<?php echo date('Y-m-d\TH:i'); ?>"
                     >
                 </div>
 
@@ -412,7 +413,7 @@ include '../../includes/header.php';
                 ? formatDate(application.interview_datetime)
                 : 'Not scheduled';
 
-                console.log('Interview DateTime:', application.interview_datetime);
+               
         document.getElementById('interviewDateTime').value = application.interview_datetime || '';
 
         document.getElementById('coverNote').textContent = application.cover_note || 'No cover note provided.';
@@ -451,7 +452,11 @@ include '../../includes/header.php';
 
         document.getElementById('openChangeStageModalBtn').disabled = isTerminalStage || !hasNextStage;
 
-        let TERMINAL_STAGES_FOR_REJECT = new Set([...TERMINAL_STAGES, getApplicationStageKey(APPLICATION_STATUS['OFFER_REJECTED'], true)]);
+        let TERMINAL_STAGES_FOR_REJECT = new Set([
+            ...TERMINAL_STAGES,
+            getApplicationStageKey(APPLICATION_STATUS['OFFER_REJECTED'], true),
+            getApplicationStageKey(APPLICATION_STATUS['OFFER_ACCEPTED'], true)
+        ]);
         const isTerminalRejectStage = TERMINAL_STAGES_FOR_REJECT.has(currentStage);
         document.getElementById('openRejectModalBtn').disabled = isTerminalRejectStage;
 
