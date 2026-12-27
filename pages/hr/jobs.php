@@ -159,6 +159,28 @@ include '../../includes/header.php';
 
                     </div>
 
+                    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 mt-3">
+                        <span class="text-muted small" id="jobsPageInfo" aria-live="polite">
+                            Showing 0 of 0
+                        </span>
+                        <nav aria-label="Job listings pagination">
+                            <div class="btn-group" role="group">
+                                <button type="button"
+                                        class="btn btn-outline-secondary btn-sm"
+                                        id="previousJobsPage"
+                                        disabled>
+                                    Previous
+                                </button>
+                                <button type="button"
+                                        class="btn btn-outline-secondary btn-sm"
+                                        id="nextJobsPage"
+                                        disabled>
+                                    Next
+                                </button>
+                            </div>
+                        </nav>
+                    </div>
+
                 </div>
             </div>
         </div>
@@ -178,9 +200,14 @@ document.addEventListener('DOMContentLoaded', function () {
     let jobs = [];
     let selectedDepartments = new Set();
     let selectedStatus = 'all';
+    let currentPage = 1;
+    const pageSize = 10;
 
     const jobsTableBody = document.getElementById('jobsTableBody');
     const departmentFilters = document.getElementById('departmentFilters');
+    const jobsPageInfo = document.getElementById('jobsPageInfo');
+    const previousJobsPage = document.getElementById('previousJobsPage');
+    const nextJobsPage = document.getElementById('nextJobsPage');
 
     function escapeHtml(value) {
         const div = document.createElement('div');
@@ -320,8 +347,17 @@ document.addEventListener('DOMContentLoaded', function () {
     function renderJobs() {
 
         const filteredJobs = getFilteredJobs();
+        const pageCount = Math.max(1, Math.ceil(filteredJobs.length / pageSize));
+        currentPage = Math.min(currentPage, pageCount);
+        const startIndex = (currentPage - 1) * pageSize;
+        const pageJobs = filteredJobs.slice(startIndex, startIndex + pageSize);
 
         document.getElementById('totalJobs').textContent = `${filteredJobs.length} total`;
+        jobsPageInfo.textContent = filteredJobs.length === 0
+            ? 'Showing 0 of 0'
+            : `Showing ${startIndex + 1}-${Math.min(startIndex + pageSize, filteredJobs.length)} of ${filteredJobs.length}`;
+        previousJobsPage.disabled = currentPage === 1;
+        nextJobsPage.disabled = currentPage === pageCount;
 
         if (filteredJobs.length === 0) {
 
@@ -340,7 +376,7 @@ document.addEventListener('DOMContentLoaded', function () {
             return;
         }
 
-        jobsTableBody.innerHTML = filteredJobs.map(job => `
+        jobsTableBody.innerHTML = pageJobs.map(job => `
 
             <tr>
                 <td>
@@ -404,6 +440,7 @@ document.addEventListener('DOMContentLoaded', function () {
             selectedDepartments.delete(department);
         }
 
+        currentPage = 1;
         renderJobs();
 
     });
@@ -444,10 +481,26 @@ document.addEventListener('DOMContentLoaded', function () {
 
         input.addEventListener('change', function () {
             selectedStatus = this.value;
+            currentPage = 1;
             renderJobs();
 
         });
 
+    });
+
+    previousJobsPage.addEventListener('click', function () {
+        if (currentPage > 1) {
+            currentPage--;
+            renderJobs();
+        }
+    });
+
+    nextJobsPage.addEventListener('click', function () {
+        const pageCount = Math.ceil(getFilteredJobs().length / pageSize);
+        if (currentPage < pageCount) {
+            currentPage++;
+            renderJobs();
+        }
     });
 
 
@@ -455,6 +508,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         selectedDepartments.clear();
         selectedStatus = 'all';
+        currentPage = 1;
 
         document.querySelectorAll('.department-filter').forEach(input => {
             input.checked = false;
