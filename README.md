@@ -24,7 +24,7 @@ The application name shown in the system is **ABC Company Recruitment Platform**
 
 ## Technologies
 
-- PHP
+- PHP 8.0 or later 
 - MySQL with PDO
 - HTML, CSS, and JavaScript
 - Bootstrap
@@ -64,6 +64,21 @@ Some employee features send email using PHP's `mail()` function. Configure a mai
 
 Applicants can upload PDF resumes. Make sure the web server can write to the upload folder and follow your organization's rules for storing personal information.
 
+## Automatically close expired jobs
+
+Run [`scripts/close-expired-jobs.php`](scripts/close-expired-jobs.php) daily using PHP CLI. It changes published jobs to `CLOSED` when their closing date is before the current database date, and leaves drafts and deleted jobs unchanged. A job remains open through its closing date.
+
+On Windows/XAMPP, create a daily task in Task Scheduler. Set **Program/script** to `C:\xampp\php\php.exe` and **Add arguments** to the full path of `scripts\close-expired-jobs.php` in your project. Adjust both paths if XAMPP or the project is installed elsewhere.
+
+On Linux, add a cron entry using the absolute paths for your installation and PHP executable:
+
+```cron
+0 0 * * * /usr/bin/php /path/to/internal-job-application-system/scripts/close-expired-jobs.php
+```
+
+The script can also be run manually from a terminal with PHP CLI to check the number of jobs closed.
+
+
 ## Project structure
 
 ```text
@@ -72,6 +87,7 @@ assets/       CSS, JavaScript, images, and upload templates
 config/       Database settings, constants, and permissions
 helpers/      Shared employee, notification, and application functions
 includes/     Shared page layout and logging files
+scripts/      CLI maintenance tasks
 pages/
   applicant/  Applicant pages
   hr/         HR pages
